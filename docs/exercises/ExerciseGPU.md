@@ -14,8 +14,6 @@ If Shadertoy is not reachable, use the editor of [The Book of Shaders](https://t
 
 ## Task 1 - Prime numbers
 
-Time: about 25 minutes.
-
 In the lecture, we tested prime numbers on the CPU and the GPU. Now you do the same in Shadertoy: every pixel stands for one number and shows whether this number is prime.
 
 ### Step 0
@@ -34,15 +32,42 @@ Before you run it: What will the image look like?
 
 Shadertoy is a 2D Parallel For. Every pixel gets its coordinate `(x, y)`. But for the prime numbers you need **one** number per pixel.
 
-- How do you get a 1D index from the 2D pixel coordinates, so that every pixel gets its own number?
+Number the pixels row by row, like the elements of an array:
+
+```glsl
+ivec2 p = ivec2(fragCoord);                  // pixel coordinate as whole numbers
+int index = p.y * int(iResolution.x) + p.x;  // 1D index: row * width + column
+```
+
+- `fragCoord` contains the center of the pixel, e.g. `(0.5, 0.5)`. `ivec2(...)` cuts off the `.5` and gives whole numbers.
+- Every row has `iResolution.x` pixels. So row `y` starts at index `y * width`.
 - Check your index: Divide it by the number of pixels and show it as a color, like in Step 0. What do you expect to see if your index is correct?
 
 ### The prime test
 
-- Write a function `bool isPrime(int n)`.
+- Write a function `bool isPrime(int n)`. Test the divisors only up to √n, otherwise the following steps will freeze your browser.
 - Show prime numbers white and all other numbers black.
 - Look at the image. Do you see a pattern?
-- Add a large offset to your index, e.g. test the numbers from 100000000 onwards. What happens to the FPS? Why?
+
+### Make the GPU sweat
+
+The FPS counter shows at most 60 FPS, the refresh rate of your display. You only see a difference when one frame takes longer than 1/60 second. With small numbers, the GPU is simply too fast.
+
+- Test the **same** large prime number in every pixel, like in the lecture: `1073741827`. What happens to the FPS?
+- Now take a prime number twice as large: `2147483647` = 2³¹ − 1. This is the largest prime number that fits into a 32-bit `int`, and at the same time the largest `int` at all. Before you run it: How will the FPS change? Remember, you only test up to √n.
+- Does your shader still run? If the browser freezes or the image stays black, see "Overflow" below.
+- Now test different numbers again, but close to the maximum: `n = 2147483647 - index`. About one in 21 of these numbers is prime. Compare the FPS with the previous step. Why is it so different? (Hint: the lecture, "95 % small, 5 % large")
+
+### Overflow
+
+`int` in GLSL has 32 bits. The usual loop condition `d * d <= n` breaks for numbers close to 2³¹:
+
+- For `n = 2147483647`, the loop reaches `d = 46341`. Then `d * d = 2147488281`, which does not fit into an `int`.
+- The result overflows and becomes negative. A negative number is `<= n`, so the loop does not stop.
+- Worse: there is no `int` larger than 2147483647. So `d * d <= n` is *always* true. The loop runs about 2 billion times, until `d == n`, and then reports "not prime".
+- Write the condition without a multiplication: `d <= n / d`
+
+On the GPU, you have no exceptions and no debugger. An overflow shows up only as a wrong image or a frozen browser.
 
 ## Task 2 - Mandelbrot
 
@@ -65,6 +90,7 @@ Hint: A complex number fits into a `vec2`. The square of `(x, y)` is `(x² − y
 - `fragCoord` contains the center of the pixel: `(0.5, 0.5)`, `(1.5, 0.5)`, ... Use `int(fragCoord.x)` or `ivec2(fragCoord)` if you need whole numbers.
 - The origin `(0, 0)` is at the **bottom left**, not at the top left.
 - Recursion is not allowed in GLSL.
+- `int` has 32 bits and overflows silently: `d * d <= n` breaks for large `n`. Use `d <= n / d`.
 
 ## If you finish early
 
