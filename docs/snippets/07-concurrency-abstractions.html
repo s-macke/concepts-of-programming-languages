@@ -1,0 +1,40 @@
+<!-- A progression of abstractions, not a dated history or replacement hierarchy. -->
+<svg width="960" height="430" viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cp-abstraction-title cp-abstraction-desc">
+<title id="cp-abstraction-title">Two approaches to expressing concurrent work</title>
+<desc id="cp-abstraction-desc">A sequence of execution abstractions: processes and IPC, threads and locks, thread pools, futures and promises, then coroutines and async/await. A separate functional path describes pure computations and their data dependencies, with parallel evaluation managed by the runtime.</desc>
+<defs>
+<marker id="cp-abs-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#2879b0"/></marker>
+<marker id="cp-abs-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#387044"/></marker>
+</defs>
+<g font-family="Arial, sans-serif" fill="#222">
+<text x="0" y="29" font-size="25" font-weight="bold" fill="#2879b0">How should the work run?</text>
+<text x="0" y="60" font-size="19" fill="#555">Successive abstractions for organizing execution</text>
+<g font-size="22" font-weight="bold" text-anchor="middle">
+<text x="86" y="105"><tspan x="86">Processes</tspan><tspan x="86" dy="27">and IPC</tspan></text>
+<text x="280" y="105"><tspan x="280">Threads</tspan><tspan x="280" dy="27">and locks</tspan></text>
+<text x="474" y="105"><tspan x="474">Thread</tspan><tspan x="474" dy="27">pools</tspan></text>
+<text x="668" y="105"><tspan x="668">Futures</tspan><tspan x="668" dy="27">and promises</tspan></text>
+<text x="862" y="105"><tspan x="862">Coroutines</tspan><tspan x="862" dy="27">async / await</tspan></text>
+</g>
+<path d="M30 154 H934" stroke="#2879b0" stroke-width="3" fill="none" marker-end="url(#cp-abs-blue)"/>
+<g fill="#2879b0"><circle cx="86" cy="154" r="6"/><circle cx="280" cy="154" r="6"/><circle cx="474" cy="154" r="6"/><circle cx="668" cy="154" r="6"/><circle cx="862" cy="154" r="6"/></g>
+<g font-size="19" text-anchor="middle" fill="#444">
+<text x="86" y="190"><tspan x="86">Communicate</tspan><tspan x="86" dy="25">between processes</tspan></text>
+<text x="280" y="190"><tspan x="280">Coordinate</tspan><tspan x="280" dy="25">shared memory</tspan></text>
+<text x="474" y="190"><tspan x="474">Submit work</tspan><tspan x="474" dy="25">to reusable workers</tspan></text>
+<text x="668" y="190"><tspan x="668">Work with</tspan><tspan x="668" dy="25">future results</tspan></text>
+<text x="862" y="190"><tspan x="862">Suspend and</tspan><tspan x="862" dy="25">resume tasks</tspan></text>
+</g>
+<line x1="0" y1="246" x2="960" y2="246" stroke="#ddd"/>
+<text x="0" y="287" font-size="25" font-weight="bold" fill="#387044">What should be computed?</text>
+<text x="0" y="318" font-size="19" fill="#555">Pure functional parallelism — a separate approach</text>
+<g font-size="22" text-anchor="middle">
+<text x="130" y="365">Pure computations</text>
+<text x="470" y="365">Data dependencies</text>
+<text x="820" y="354"><tspan x="820">Parallel evaluation</tspan><tspan x="820" dy="27">by the runtime</tspan></text>
+</g>
+<path d="M260 358 H335" stroke="#387044" stroke-width="3" fill="none" marker-end="url(#cp-abs-green)"/>
+<path d="M610 358 H680" stroke="#387044" stroke-width="3" fill="none" marker-end="url(#cp-abs-green)"/>
+<text x="0" y="423" font-size="19" fill="#555">Pure code is not automatically executed in parallel.</text>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg width="960" height="350" viewBox="0 0 960 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cp-limits-title cp-limits-desc">
+<title id="cp-limits-title">Costs and limits of more OS threads</title>
+<desc id="cp-limits-desc">Increasing the pool encounters context-switch and cache costs, memory costs, and operating-system thread limits.</desc>
+<g font-family="Arial, sans-serif" fill="#222">
+<text x="0" y="35" font-size="25" font-weight="bold">What about 100,000 OS threads?</text>
+<g font-size="22">
+<text x="0" y="110" fill="#2879b0" font-weight="bold">Switching</text><text x="205" y="110">Context switches + possible L2 cache misses</text>
+<text x="0" y="185" fill="#2879b0" font-weight="bold">Memory</text><text x="205" y="185">Stacks + kernel bookkeeping for every thread</text>
+<text x="0" y="260" fill="#a95c0b" font-weight="bold">Limits</text><text x="205" y="260">Thread creation can fail; requests can time out or fail</text>
+</g>
+<text x="0" y="325" font-size="19" fill="#555">Pools save thread creation, but do not remove these costs.</text>
+</g>
+</svg>

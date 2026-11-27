@@ -17,7 +17,7 @@ func main() {
 	c := make(chan string)
 	go lecturer(c)
 	for i := 0; i < 5; i++ {
-		fmt.Printf(<-c)
+		fmt.Print(<-c)
 	}
 }
 

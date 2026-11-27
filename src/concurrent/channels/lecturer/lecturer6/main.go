@@ -32,7 +32,7 @@ func main() {
 	b := lecturer("Bart", 2)
 	c := fanIn(a, b)
 	for i := 0; i < 10; i++ {
-		fmt.Printf(<-c)
+		fmt.Print(<-c)
 	}
 }
 

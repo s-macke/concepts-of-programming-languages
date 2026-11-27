@@ -1,0 +1,18 @@
+<!-- One illustrative interleaving of an unsynchronized read-modify-write. -->
+<svg width="960" height="300" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cp-lost-title cp-lost-desc">
+<title id="cp-lost-title">Two viewers overwrite the same increment</title>
+<desc id="cp-lost-desc">Time flows downward. Viewer A reads 41, then viewer B reads 41. A writes 42; B also writes 42. The shared counter ends at 42 instead of 43.</desc>
+<defs><marker id="cp-lost-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#2879b0"/></marker><marker id="cp-lost-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#b56613"/></marker><marker id="cp-lost-time" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#777"/></marker></defs>
+<g font-family="Arial, sans-serif" font-size="22" fill="#222">
+<text x="10" y="31" font-size="20" fill="#555">Time</text><path d="M33 44 V250" stroke="#777" stroke-width="2" marker-end="url(#cp-lost-time)"/>
+<text x="180" y="30" text-anchor="middle" fill="#2879b0" font-weight="bold">Viewer A</text>
+<text x="480" y="30" text-anchor="middle" font-weight="bold">Shared likes = 41</text>
+<text x="780" y="30" text-anchor="middle" fill="#b56613" font-weight="bold">Viewer B</text>
+<g stroke="#bbb" stroke-width="2" stroke-dasharray="4 5"><path d="M180 44 V255"/><path d="M480 44 V255"/><path d="M780 44 V255"/></g>
+<path d="M480 80 H183" stroke="#2879b0" stroke-width="3" marker-end="url(#cp-lost-blue)"/><text x="310" y="69" text-anchor="middle" fill="#2879b0">reads 41</text>
+<path d="M480 130 H777" stroke="#b56613" stroke-width="3" marker-end="url(#cp-lost-orange)"/><text x="640" y="119" text-anchor="middle" fill="#b56613">reads 41</text>
+<path d="M180 187 H477" stroke="#2879b0" stroke-width="3" marker-end="url(#cp-lost-blue)"/><text x="310" y="176" text-anchor="middle" fill="#2879b0">writes 42</text><text x="495" y="195">42</text>
+<path d="M780 242 H483" stroke="#b56613" stroke-width="3" marker-end="url(#cp-lost-orange)"/><text x="640" y="231" text-anchor="middle" fill="#b56613">writes 42</text><text x="435" y="250">42</text>
+<text x="480" y="290" text-anchor="middle" font-weight="bold">Final value: 42 instead of 43</text>
+</g>
+</svg>

@@ -1,0 +1,21 @@
+<div style="margin-top: 22px; font-family: Arial, sans-serif;">
+  <p style="font-size: 21px; margin: 0 0 10px;"><strong>Go makes <code>async</code> and <code>await</code> unnecessary.</strong></p>
+  <table style="width: 960px; border-collapse: collapse; font-size: 21px; line-height: 1.35; table-layout: fixed;">
+    <thead>
+      <tr>
+        <th style="width: 35%; padding: 10px 14px; text-align: left; background: #deebf7; border: 1px solid #a8cdd0;">Explicit async/await</th>
+        <th style="padding: 10px 14px; text-align: left; background: #def1f3; border: 1px solid #a8cdd0;">Go</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding: 12px 14px; border: 1px solid #a8cdd0;"><code>async</code> — explicitly mark the function</td>
+        <td style="padding: 12px 14px; border: 1px solid #a8cdd0;"><strong>No <code>async</code> needed:</strong> every function can use operations that suspend its goroutine.</td>
+      </tr>
+      <tr>
+        <td style="padding: 12px 14px; border: 1px solid #a8cdd0;"><code>await f()</code> — explicitly wait for completion</td>
+        <td style="padding: 12px 14px; border: 1px solid #a8cdd0;"><strong>No <code>await</code> needed:</strong> <code>f()</code> waits by default.<br>Use <code>go f()</code> to run concurrently without waiting.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -12,7 +12,7 @@ https://www.qaware.de
 - Pure Functional programming
 - Introduction to Haskell
 - Types, partial application, control flow, lists, filters, ...
-- Implicit concurrency
+- Pure functions and opportunities for parallel evaluation
 
 * Why Concurrent Programming?
 - Computer clock rates do not get higher anymore (since 2004!)
@@ -22,189 +22,310 @@ https://www.qaware.de
 
 : https://github.com/qaware/cloudcomputing
 
-* The modern world is parallel
+* Concurrency and parallelism
 
-- Multicore (mass market in 2005)
+.html snippets/07-concurrency-parallelism.html
 
-- Networks
+- *Concurrency*: several tasks are in progress, possibly taking turns.
+- *Parallelism*: several tasks execute at the same instant.
+- Concurrent tasks can share one CPU core; parallel execution needs multiple execution resources.
 
-- Clouds of CPUs
+: Die Balken zeigen dieselbe Arbeit auf derselben Zeitskala, ohne Umschaltkosten. Parallelität ist zugleich Nebenläufigkeit; die obere Darstellung zeigt Nebenläufigkeit ohne Parallelität.
+: Zuerst die Begriffe unterscheiden. Danach klären wir, wie Betriebssystem und Laufzeit die Ausführung organisieren.
+: https://go.dev/blog/waza-talk
 
-- Loads of users
+* CPU cores and shared memory
 
-* Multiprocessor computer system
-Shared memory systems are the most common types of multiprocessor computer system
+- Multiple cores can execute work in parallel.
+- Threads within one process share its address space.
+- Shared mutable data needs synchronization.
+- A serial dependency still limits the speedup.
 
-- Two or more CPUs within one computer system.
-- The processors of the multiprocessor system share a common memory.
-- Communicate and sync via memory
+: Moore's Law beschreibt Transistordichte, nicht automatisch Taktfrequenz oder Programmbeschleunigung. Keine pauschale Aussage zur heutigen Gültigkeit nötig.
+: Auch JavaScript-Worker können explizit Speicher teilen, etwa über SharedArrayBuffer; sie sind kein Gegenbeispiel zum Synchronisationsproblem.
 
-: JavaScript hat Worker threads, die keinen gemeinsamen Speicher teilen, sondern nur über Events kommunizieren.
-: Bild von https://en.wikipedia.org/wiki/Shared_memory
+* Processes and threads
 
+- *Process*: an address space and operating system resources.
+- *OS* *thread*: an execution context scheduled by the kernel.
+- *Hardware* *thread*: a logical CPU on which the kernel can schedule work.
 
-* History of Concurrent Software development
+* Concurrency abstractions
 
-- *Processes*: The original isolation mechanism. Each process had its own memory; concurrency was achieved via fork() and inter-process communication (IPC) like pipes, sockets, or shared memory.
-- *Threads*: Early 1990s, enabling multiple threads inside a single process.
-- *Thread* *Pools*: Abstractions to easier ways to utilize multiple cores.
-- *Futures,* *Promises,*: Abstractions for values that will be available “later”
-- *Asynchronous* *I/O* *and* *Event* *Loops*: Concurrency without parallelism. Instead of threads, a single event loop handles many tasks, suspending coroutines on await.
-- *Multiprocessing* *and* *Parallel* *Data* *Frameworks*: Parallel Data Frameworks. OpenMP, CUDA
-- Concepts still in development. Still no end in sight.
+.html snippets/07-concurrency-abstractions.html
 
-* What are Software or Kernel Threads
+More execution details move into libraries and runtimes.
 
-.image ./img/cpu_modes.png 200 _
+: Die ersten fünf Punkte als aufeinanderfolgende Abstraktionsschritte erklären: Prozesse kommunizieren, Threads teilen Speicher, Pools verwalten Worker, Futures repräsentieren Ergebnisse, Coroutines strukturieren Unterbrechen und Fortsetzen. Die Ansätze bleiben nebeneinander bestehen; der Pfeil ist keine exakte historische Datierung und keine zwingende Implementierungshierarchie.
+: Der funktionale Pfad steht bewusst separat. Er beschreibt die Berechnung und ihre Abhängigkeiten, statt einzelne Ausführungsschritte zu koordinieren.
+: Rückbezug auf Haskell: Reine Berechnungen verändern keinen gemeinsamen Zustand. Für ihre parallele Auswertung muss der Programmierer deshalb weder kritische Abschnitte sperren noch Nachrichten zwischen den Teilberechnungen organisieren. Datenabhängigkeiten bleiben bestehen; Laufzeit und Auswertungsstrategie übernehmen die Ausführung.
+: Die Abstraktion verschwindet nicht, sondern liegt auf der Ebene der Auswertung von Ausdrücken. Reinheit ermöglicht sichere Parallelisierung, erzwingt sie aber nicht: GHC verwendet etwa par oder Control.Parallel.Strategies. I/O und explizit veränderlicher Zustand benötigen weiterhin Koordination.
+: https://downloads.haskell.org/~ghc/9.10.2.20250807/docs/users_guide/exts/concurrent.html
 
-*Kernel* *Mode*: Highest Privilege level
-Access to hardware via drivers, Control over RAM, File system, Memory
-Kernel controls CPUs via a scheduler and provides threads to user space
+* How does an application read a file?
 
-*User* *Mode*: Lowest Privilege level
-No direct hardware access, Calls the kernel via the System Call Interface (SCI)
-All IO has to run through the kernel. E. g. A process cannot "wait" itself (Endless loop excluded).
-A process can ask the kernel for threads
+A text editor needs to read file data from an SSD.
 
-* How expensive is a context switch
+- Should the editor be allowed to access any part of the SSD directly? Why?
+- How can the editor ask the operating system to read the file?
+- Who checks access permissions, and who knows how to control the SSD?
+- Can another thread use the CPU while the editor waits for the data?
 
-Example: Process switch for one CPU core
+: Gemeinsam an der Tafel entwickeln: Nach Frage 1 die Trennung zwischen Anwendung und privilegiertem Betriebssystem als User Mode und Kernel Mode benennen. Nach Frage 2 den Systemaufruf einführen; Bibliotheken als Vermittler ergänzen. Nach Frage 3 Berechtigungsprüfung dem Kernel und Geräteansteuerung dem Treiber zuordnen. Nach Frage 4 klären, dass der Kernel während des Wartens einen anderen ausführbaren Thread einplanen kann. Die nächste Inhaltsfolie erst nach der Diskussion als Auflösung zeigen.
 
-.image ./img/06-context_switch.png 300 _
+*
 
-A task switch can take many µs up to 1ms. You should prevent context switches as much as possible.
+: Leere Folie, damit die Lösung während der Tafelarbeit nicht schon am Rand sichtbar ist.
 
-: The fix for Spectre and other Bugs increased the context switching time significantly. The performance drop can be up to 30% if all fixes are applied.
-: TODO Distinguish Hardware Thread, Software Thread, Virtual Thread
+* Kernel mode and user mode
 
-: * History
+.html snippets/07-cpu-modes.html
 
-: - The first dual-core CPUs were produced for the masses in 2003. However, the programming languages were not ready yet to help with
-:   this complexity
+- Application code normally runs in user mode.
+- System calls request services from the kernel.
+- The kernel schedules OS threads and manages protected resources.
+- A blocked thread cannot run until the event it waits for occurs.
 
-:   #include <stdio.h>
-:   #include <stdlib.h>
-:   #include <unistd.h>
-:   #include <pthread.h> // posix threads
+: Ein Systemaufruf ist nicht automatisch ein Threadwechsel. Ein Thread kann auch nach dem Aufruf direkt weiterlaufen.
 
-:   // A normal C function that is executed as a thread when its name is specified in pthread_create()
-:   void *myThreadFun(void *vargp) {
-:       sleep(1);
-:       printf("I run parallel to the main routine\n");
-:       return NULL;
-:   }
+* Context switching
 
-:   int main() {
-:       pthread_t thread_id;
-:       pthread_create(&thread_id, NULL, myThreadFun, NULL); // ask the kernel for a new thread
-:       pthread_join(thread_id, NULL);
-:   }
+Example: switching processes on one CPU core.
 
-: - Multithreading over an extra library
+.html snippets/07-context-switch.html
 
-* Virtual Threads
+- Direct cost: save and restore execution state, schedule the next task.
+- Indirect cost: cache misses while the new task's working set is loaded.
+- Actual timing depends on hardware, operating system, and workload.
 
-* Blocking calls to the kernel
-
-- IO system calls from a thread can block for a very long time E. g. Access to the filesystem or waiting for the network data
-
-- This is usually solved by thread pools. Hundreds of waiting software threads ready to do some work
-  (e. g. Java)
-
-  ExecutorService executorService = Executors.newFixedThreadPool(10);
-  Future<String> future = executorService.submit(() -> "Hello World");
-  // some operations
-  String result = future.get();
-
-- Threadpools help preventing the additional cost of creating a thread when needed, but does not solve the cost of context switches
-
-
-- However the major kernels (Windows, Linux, MacOs, ...) allow for event queue driven system calls.
-
-One interesting technique in this context are Coroutines.
-
-* Coroutines I
-- Coroutines allow to jump in and out of functions at any time
-
-*JavaScript* *example*
-
-  function* test() {
-    var x = yield 'Hello!';
-    var y = yield 'First I got: ' + x;
-    return 'Then I got: ' + y
-  }
-
-  var tester = test()
-  console.log(tester.next())   // Output: Hello
-  // .. do something else
-  console.log(tester.next("cat")); // Output: First I got: cat
-  // .. do something else
-  console.log(tester.next("dog")); // Output: then I got: dog
-
-When "yield" is executed the JavaScript engine has to store the state of the function. Usually the program counter, call stack and CPU registers.
-
-* Coroutines II
-
-JavaScript is single threaded. However doesn't allow to block on blocking calls.
-
-- Old technique with callbacks
-
-  fetch('http://example.com/movies.json')
-  .then(response => response.status())  // is executed as callback
-
-- New technique with async and await
-
-  async function Download() {
-      var response = await fetch('https://playcode.io/')
-      console.log(response.status)
-  }
-
-  await Download()
-
-The technique of Coroutines is implicitly used for blocking calls.
-Advantage: 1. No callback hell. 2. You just don't have to worry about blocking. Just write your code down.
-But: This must be a language feature directly supported by their runtime
-
-: TODO https://playcode.io/new/
-
-* Go uses its own Thread Operating Model
-
-- Kernel based scheduling (left), User Mode based scheduling (right)
-
-.image img/06-virtual-threads.png 430 _
+: Die Grafik zeigt insbesondere die indirekten Kosten durch Level-2-Cache-Misses. Die Zeitachse illustriert das Prinzip und ist kein allgemeingültiger Benchmark.
+: Ein Systemaufruf kann zum selben Thread zurückkehren, ohne dass ein Taskwechsel stattfindet. Prozesswechsel und Threadwechsel unterscheiden.
 
 * Virtual Threads
 
-Goroutines are neither hardware nor software threads
+* Blocking I/O with threads
 
-- Goroutines are completely organized in user space.
-- They behave like threads, but they're much cheaper. Instead of several hundred software threads you can have *even* *millions* of virtual threads.
-- Go implements its own scheduler in user space
-- Goroutines are multiplexed onto OS threads as required.
-- When a goroutine blocks the thread will execute other goroutines via the same technique as used by coroutines.
-- IO Calls and calls to the Go Standard Library trigger the scheduler
+- A worker handles a request and blocks while waiting for I/O.
+- The kernel can run another thread while this worker waits.
+- A thread pool reuses workers, for example in Java:
 
-In case of independent threads and blocking calls you can just write your code down like it is single threaded!
+#lang java
 
-: TODO Project LOOM for Java
+    ExecutorService executor = Executors.newFixedThreadPool(10);
+    Future<String> future = executor.submit(
+        () -> Files.readString(Path.of("course.txt")));
+    // Do other work while the worker reads the file.
+    String result = future.get();
+    executor.shutdown();
 
-* Goroutines
+The pool thread remains occupied until the file read returns.
+While waiting for I/O, the entire thread is blocked and cannot handle another task.
+This can take a long time, for example with a rotating disk or a network filesystem.
 
-A goroutine is a function running independently  in the same address space as other goroutines
+: Erst den Ablauf verfolgen: Der Aufrufer übergibt die Aufgabe, ein Worker liest die Datei. Falls der Worker auf I/O warten muss, kann der Kernel einen anderen Thread ausführen. future.get() wartet beim Aufrufer auf das Ergebnis, falls es noch nicht vorliegt.
+: Java-Ausschnitt mit Imports aus java.util.concurrent sowie java.nio.file.Files und java.nio.file.Path. InterruptedException und ExecutionException müssen behandelt oder weitergegeben werden; im produktiven Code den Executor auch im Fehlerfall schließen. Dateizugriff kann aus dem Cache bedient werden und muss nicht immer auf das Gerät warten.
+
+* What if all workers are waiting?
+
+A server has a pool of 10 worker threads.
+All 10 are blocked while reading files from a slow network filesystem.
+
+What happens when request 11 arrives, even though CPU capacity is available?
+What does the user experience?
+
+: Erst sammeln lassen: Kann die neue Aufgabe starten? Hilft freie CPU-Kapazität, solange kein Worker frei wird? Was sieht der Benutzer bei langer Wartezeit?
+
+*
+
+* Queued requests have to wait
+
+.html snippets/07-thread-pool-waiting.html
+
+- Request 11 cannot start until a worker becomes available.
+- Slow I/O delays queued requests: the service appears unresponsive.
+- If the wait exceeds a timeout, requests fail.
+
+: Gemeint ist der Dienst für Anfragen, die diesen Pool benötigen, nicht ein eingefrorenes Betriebssystem. Queuing allein bedeutet noch keinen Ausfall; lange I/O-Wartezeiten und weitere Anfragen führen zu langen Antwortzeiten und gegebenenfalls Timeouts.
+
+* Why not use unlimited OS threads?
+
+.html snippets/07-thread-pool-limits.html
+
+Can we suspend a waiting task and reuse its OS thread for other work?
+
+: Zuerst die elfte Anfrage diskutieren: Im festen Pool wartet sie in der Queue, obwohl CPU-Kapazität verfügbar sein kann. Dann den Vorschlag aufgreifen, den Pool immer weiter zu vergrößern. 100.000 Threads sind ein Beispielszenario, keine allgemeine Ausfallgrenze.
+: Rückbezug auf die Grafik zum Context Switch: Ein Thread Pool spart das Erzeugen neuer Threads, beseitigt aber weder direkte Wechselkosten noch mögliche indirekte Cache-Kosten. Werden viele Threads abwechselnd ausgeführt, können ihre Working Sets Daten aus dem L2-Cache verdrängen. Schlafende Threads verursachen nicht ständig Wechsel; ein Wechsel leert den Cache nicht automatisch.
+: Bei Ressourcenerschöpfung kann der Dienst ausfallen. Ein Betriebssystemabsturz ist keine zwangsläufige Folge. Unter Linux kann pthread_create beispielsweise mit EAGAIN scheitern, wenn Ressourcen oder Thread-Limits erschöpft sind.
+: https://www.man7.org/linux/man-pages/man3/pthread_create.3.html
+: Übergang zu Coroutinen: Aufgaben müssen ihren Ausführungszustand bewahren und später fortsetzen können. Zusammen mit nichtblockierendem I/O und Ereignisbenachrichtigungen kann die Laufzeit wartende Aufgaben vom OS-Thread lösen. Coroutinen allein machen einen blockierenden Systemaufruf nicht nichtblockierend; auch Taskwechsel können Cache-Misses verursachen. Die Mechanismen für Netzwerk- und Datei-I/O können sich unterscheiden.
+
+* I/O event notification
+
+.html snippets/07-io-event-notification.html
+
+With this technique, even one JavaScript execution thread can handle many concurrent I/O operations.
+
+: Ablauf von oben nach unten lesen. Links läuft der Event-Loop-Thread, in der Mitte das Betriebssystem, rechts liegen die Netzwerkverbindungen. Der Kernel ruft keinen JavaScript-Callback auf: Der Warteaufruf liefert bereite Verbindungen zurück; die Laufzeit liest und führt den Callback aus. Der gestrichelte Rückweg steht für die nächste Wartephase, wenn keine andere Arbeit bereit ist. Bei select werden die interessierenden Deskriptoren bei jedem Aufruf erneut übergeben; kqueue und epoll erlauben persistente Registrierungen.
+: Beispiel: Drei Verbindungen warten auf Antworten. Die Laufzeit registriert sie beim Betriebssystem. Antwort B trifft zuerst ein; der Event Loop bearbeitet B, ohne auf A oder C zu warten. Kein eigener wartender OS-Thread pro Verbindung erforderlich. Warten auf Ereignisse ist kein ständiges aktives Abfragen.
+: Hier wird Readiness Notification für Netzwerk-I/O beschrieben: Bereit bedeutet, dass I/O versucht werden kann, nicht dass eine vollständige Anwendungsnachricht vorliegt. Nichtblockierende Operationen können nur einen Teil verarbeiten oder erneut warten müssen. Andere APIs melden den Abschluss einer zuvor gestarteten Operation.
+: JavaScript-Code läuft auf einem Event-Loop-Thread nacheinander; Betriebssystem und Host-Laufzeit erledigen die I/O-Arbeit außerhalb dieses Threads. Der gesamte Browser oder Node-Prozess ist deshalb nicht zwingend single-threaded. Lange synchrone Berechnungen blockieren weiterhin den Event Loop. Datei-I/O kann intern einen Worker-Pool benötigen.
+: Rückbezug: Die Technik ist älter als moderne async/await-Syntax. select stammt aus den frühen 1980er-Jahren, kqueue aus 2000 und epoll aus 2002. Coroutinen sind keine Voraussetzung für Event Loops: Callbacks funktionieren bereits. Die nächste Folie zeigt zunächst die Callback-Lösung mit fetch und then; danach folgen Coroutinen und async/await.
+: https://man.openbsd.org/select.2
+: https://www.man7.org/linux/man-pages/man7/epoll.7.html
+: https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+
+* Before async/await: fetch and then
+
+Before async/await, promise callbacks were the usual way to express this flow.
+
+#lang javascript
+
+    fetch("/movies.json")
+        .then(response => {
+            console.log(response.status);
+        })
+        .catch(error => console.error(error));
+    console.log("request started");
+
+- `fetch` returns a promise without waiting for the response.
+- `then` registers a callback; other JavaScript can run while I/O is pending.
+- "request started" is printed before the response status.
+- Nested callbacks can become hard to follow: "callback hell".
+
+Today, async/await usually makes this flow easier to read.
+The event loop remains; the way we express the continuation changes.
+
+: Callback hell bezeichnet vor allem tief verschachtelte Callbacks bei mehreren abhängigen Schritten. Das kurze Beispiel zeigt diese Verschachtelung noch nicht. Flache Promise-Ketten mit then können sie bereits vermeiden; async/await macht viele solche Abläufe noch leichter sequenziell lesbar.
+: Historische Einordnung: then ist die ältere Promise-Schreibweise und weiterhin gültig, nicht deprecated oder technisch obsolet. async/await vereinfacht viele sequenzielle asynchrone Abläufe, ersetzt aber weder Promises noch den Event Loop.
+: Die ursprüngliche Lösung mit fetch und then wieder aufgreifen. response.status ist eine Eigenschaft, kein Methodenaufruf. Das Beispiel setzt einen Browser mit einer erreichbaren /movies.json auf derselben Origin voraus.
+: Der Promise-Callback wird nach dem aktuellen synchronen Code ausgeführt. Die Laufzeit plant ihn als Microtask ein; der Kernel führt keinen JavaScript-Callback aus. fetch erfüllt sein Promise bereits, wenn die Antwort-Header verfügbar sind; der Body ist damit noch nicht vollständig gelesen.
+: catch behandelt eine Ablehnung, etwa einen Netzwerkfehler. HTTP-Fehler wie 404 lehnen das fetch-Promise nicht automatisch ab; dafür response.ok oder response.status prüfen.
+: Übergang: Mit then wird die Fortsetzung explizit als Callback formuliert. Coroutinen zeigen als Nächstes das Prinzip von Unterbrechen und Fortsetzen; async/await bietet anschließend eine sequenzielle Schreibweise für Promise-basierte Abläufe.
+
+* Coroutines: suspend and resume
+
+A coroutine can suspend at defined points and continue later.
+JavaScript exposes this explicitly through generators: `function*` and `yield`.
+
+#lang javascript
+
+    function* conversation() {
+        const name = yield "Hello!";
+        return "Hello, " + name;
+    }
+    const talk = conversation();
+    console.log(talk.next());
+    console.log(talk.next("Ada"));
+
+The calls return iterator result objects:
+
+#lang javascript
+
+    {value: "Hello!", done: false}
+    {value: "Hello, Ada", done: true}
+
+Many languages provide suspension and resumption through constructs such as
+`async` and `await`, without exposing coroutine control directly.
+
+: Übergang: JavaScript-Generatoren sind ein explizites Sprachfeature mit yield und next(). Viele Sprachen bieten vergleichbare Mechanismen hinter async/await oder einer Laufzeitabstraktion an. Auch JavaScript unterstützt async/await; die Kategorien schließen sich nicht aus. Generatoren sind hier ein Beispiel für eingeschränkte Coroutinen, nicht mit allen Coroutine-Modellen gleichzusetzen.
+: Ein Generator bewahrt lokalen Zustand und Fortsetzung. Das bedeutet nicht, dass JavaScript zwingend einen nativen Stack und CPU-Register speichern muss.
+: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/next
+
+* Async and await
+
+#lang javascript
+
+    async function download() {
+        const response = await fetch("/movies.json");
+        console.log(response.status);
+    }
+    download();
+    console.log("request started");
+
+- `await` suspends this async function while the promise is pending.
+- Other tasks can run on the event loop.
+- `await` does not make CPU work parallel or automatically handle errors.
+
+: response.status ist eine Eigenschaft, keine Methode. fetch kann fehlschlagen; HTTP-Fehler benötigen zusätzlich eine Prüfung des Status.
+: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await
+
+* Who schedules the work?
+
+.html snippets/07-go-scheduling.html
+
+- One JavaScript event loop executes callbacks on a single thread.
+- JavaScript I/O is handled outside that thread by the OS and runtime.
+- Goroutines follow the virtual-thread idea: the runtime maps tasks to OS threads.
+  Go can execute them in parallel on multiple OS threads.
+
+: Begriffliche Brücke: Goroutinen veranschaulichen hier die Idee virtueller Threads: Die Laufzeit verwaltet leichtgewichtige Ausführungseinheiten und verteilt sie auf OS-Threads. Goroutinen und Java Virtual Threads sind verwandte Konzepte, aber keine identischen APIs oder Implementierungen.
+: Links: Java mit klassischen Plattform-Threads, hier ein Thread pro Aufgabe. Threadpools können diese Threads wiederverwenden. Java Virtual Threads werden später separat eingeführt.
+: JavaScript: Dargestellt ist ein Event Loop ohne zusätzliche Worker. Ein OS-Thread führt dessen JavaScript-Code aus, nicht die gesamte I/O-Arbeit. Web Workers und Node Worker Threads sind zusätzliche Ausführungsthreads. Der einzelne Thread kann zwischen Kernen wechseln, aber nicht gleichzeitig auf mehreren Kernen laufen. C1 bis C4 stehen für Callbacks beziehungsweise Fortsetzungen, nicht für Goroutinen.
+: User-Space-Scheduling ersetzt das Betriebssystem nicht. Die Pfeile zeigen mögliche Zuordnungen über die Zeit, keine feste Bindung und keine vier gleichzeitig laufenden Goroutines. Die internen Go-Prozessoren (P) sind zur Vereinfachung nicht dargestellt.
+
+* Virtual threads: sequential code, concurrent tasks
+
+- Goroutines are lightweight execution units managed in user space.
+- They are much cheaper than OS threads: even millions can be practical.
+- Go's runtime schedules many goroutines onto a smaller set of OS threads.
+- When a goroutine waits, the runtime can run other goroutines.
+
+.html snippets/07-go-async-await.html
+
+: Die Tabelle ist ein Denkmodell, keine syntaktische oder semantische Gleichsetzung mit JavaScript-Promises. Ein normaler Go-Aufruf läuft in derselben Goroutine und kehrt erst nach Abschluss zurück; er erzeugt weder eine neue Goroutine noch ein Promise. Funktionen können bei geeigneten Warteoperationen die Goroutine parken. go f() startet eine neue Goroutine, ohne auf deren Abschluss zu warten; es liefert kein automatisch abwartbares Ergebnis.
+: Kernbotschaft der ursprünglichen Folie: Viele unabhängige Aufgaben können in normaler sequenzieller Schreibweise formuliert werden, während die Laufzeit ihre nebenläufige Ausführung organisiert. Gemeinsame veränderliche Daten benötigen weiterhin Synchronisation.
+: Goroutinen sind keine OS-Threads. Kleine, wachsende Stacks machen große Anzahlen praktikabel; Millionen sind je nach Arbeit und Speicherbedarf möglich, aber keine Garantie und nicht kostenlos.
+: Beim Warten auf Channels oder unterstütztes Netzwerk-I/O kann eine Goroutine geparkt werden, sodass ihr OS-Thread andere Goroutinen ausführt. Unterstütztes Netzwerk-I/O nutzt den Network Poller. Ein tatsächlich blockierender Systemaufruf kann dagegen einen OS-Thread belegen; andere OS-Threads können weiterhin Go-Code ausführen.
+: Go kann Goroutinen auch präemptiv unterbrechen; Scheduling findet nicht nur bei I/O- oder Standardbibliotheksaufrufen statt.
+: Goroutinen veranschaulichen die Idee virtueller Threads. Java Virtual Threads sind ein verwandtes Konzept mit anderer API und Implementierung; der Vergleich folgt vor dem Abschnitt zu Channels.
+: https://go.dev/doc/faq#goroutines
+
+* Starting a goroutine
+
+A goroutine executes a function concurrently with other goroutines in the same process.
 
 .code snippets/cp /f.runs/
 
 .code snippets/cp /f.starts.running/,/return/
 
-Like launching a function with shell's `&` notation.
+The caller continues without waiting for the new goroutine to finish.
 
-* One Million Parallel Threads
+: Erst den normalen Funktionsaufruf mit dem go-Aufruf vergleichen. Channels kommen später.
 
-.play ../src/concurrent/routines/main.go /func/,
+* Your guess: Does the goroutine print?
+
+.code snippets/07-goroutine-exit.go
+
+Is `worker` guaranteed to appear? In which order?
+Would adding `time.Sleep` make this correct?
+
+: Vollständiges Programm. Erst raten lassen, dann ausführen. Aus beobachteten Ausgaben keine Garantie ableiten.
+
+*
+
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
+
+* Starting work does not wait for it
+
+.play snippets/07-goroutine-exit.go
+
+- `main` is printed; `worker` may be printed before it, after it, or not at all.
+- Returning from `main` ends the program without waiting for other goroutines.
+- `time.Sleep` delays execution; it does not establish completion.
+- Use explicit synchronization to wait for work.
+
+: https://go.dev/ref/spec#Program_execution
+
+* Many lightweight goroutines
+
+.play snippets/07-many-goroutines.go /func/,
 
 - Stacks start small, but grow and shrink as required.
-
 - Goroutines aren't free, but they're very cheap.
+- Browser demo: 10,000 goroutines. Run the million-goroutine version locally.
+
+: Sleep wartet zufällig bis knapp eine Sekunde. Diese Demo ist kein CPU-Benchmark und kein Beleg für eine Million gleichzeitig lebende Goroutines.
+: Die Browser-Demo verwendet wegen der Ressourcenlimits des Go Playground 10.000 Goroutinen. Das ursprüngliche Millionen-Beispiel bleibt unverändert unter src/concurrent/routines/main.go und kann lokal mit go run src/concurrent/routines/main.go ausgeführt werden. Die Variante mit 10.000 Goroutinen wurde vom Benutzer erfolgreich im Browser getestet; 100.000 führten dort zu einem Fehler.
 
 * Go provides:
 - Concurrent execution (goroutines)
@@ -213,38 +334,139 @@ Like launching a function with shell's `&` notation.
 - Synchronization and messaging (channels)
 - Multi-way concurrent control (select)
 
-* How to count right?
+* Your guess: How many likes?
 
 .play ../src/concurrent/atomic/atomic_none.go /var/,
-What will be the result?
 
-* Solution 1: Blocking Mutex
+Do 10,000 calls guarantee 10,000 likes? Does waiting longer help?
 
-.play ../src/concurrent/atomic/atomic_mutex.go /var/,
+: Das Beispiel ist absichtlich fehlerhaft. Sowohl die konkurrierenden Updates als auch das ungeschützte Lesen nach Sleep besprechen.
 
-* Solution 2: Atomics
+*
 
-.play ../src/concurrent/atomic/atomic.go /var/,
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
 
-- Lock-free thread-safe programming on single variables
+* A lost update
 
-- Atomics either use an atomic CPU feature or perform a low level blocking operation via a mutex
+`likes++` reads a value, adds one, and writes a value.
 
-* Waitgroups (using global variable)
+.html snippets/07-lost-update.html
 
-.play ../src/concurrent/waitgroup/parallel_for_loop.go /var/,
+- Two likes arrived, but the stored value increased only once.
+- Unsynchronized conflicting accesses are a *data* *race*.
+- Waiting longer does not make these updates safe.
 
-* Waitgroups  (using functional programming)
+: Die Grafik illustriert eine mögliche Verschachtelung, keine zugesicherte Ausführung eines racy Programms. Zeit läuft nach unten: Beide lesen denselben alten Wert, beide schreiben denselben neuen Wert.
+: https://go.dev/ref/mem
 
-.play ../src/concurrent/waitgroup2/parallel_for_loop.go /func/,
+* Your guess: How many likes in JavaScript?
 
-* Exercise
+#lang javascript
 
-This is the previous code for atomic counting.
+    let likes = 0;
 
-.play ../src/concurrent/atomic/atomic.go /var/,
+    async function viewer() {
+        await new Promise(resolve =>
+            setTimeout(resolve, Math.random() * 300));
+        likes = likes + 1;
+    }
 
-Use a waitgroup to wait for all threads to finish before printing the final result.
+    const viewers = Array.from({length: 10000}, () => viewer());
+    Promise.all(viewers).then(() => console.log(likes, "likes"));
+
+What value will be printed? Can two viewers overwrite each other's increment?
+What is different from the Go example?
+
+: Ein Event Loop, keine Worker. Die Wartezeit simuliert asynchrone Arbeit. Promise.all wartet auf alle viewer-Aufrufe. Erst vorhersagen lassen; die Antwort folgt nach einer Leerfolie.
+
+*
+
+: Leere Folie, damit die Antwort nicht vorweggenommen wird.
+
+* JavaScript: one thread
+
+- Only one thread executes the JavaScript code.
+- After waiting, the async functions continue one after another.
+- The increments run sequentially: the result is *10,000* *likes*.
+
+: Das ist keine allgemeine Garantie gegen logische Race Conditions in JavaScript. Wird der Wert vor einem await gelesen und danach zurückgeschrieben, können auch auf einem Thread Updates verloren gehen. Worker mit gemeinsamem Speicher sind hier ebenfalls nicht gemeint. In diesem Beispiel liegt await vor dem gesamten Read-Modify-Write.
+
+* Protect shared state with a mutex
+
+.play snippets/07-likes-mutex.go /var mu/,/END DISPLAY/
+
+Both reads and writes follow the same locking protocol.
+
+: Das vollständige ausführbare Programm startet 10.000 Goroutinen und wartet in der ausgeblendeten main-Funktion mit einer WaitGroup auf deren Abschluss. WaitGroup wird auf einer späteren Folie erklärt. Ausgabe: 10000 likes.
+: sync importieren. Nur den Schreibzugriff zu sperren genügt nicht, wenn gleichzeitig gelesen wird.
+: Gemeinsame Invariante: Niemand greift während eines fremden kritischen Abschnitts auf likes zu.
+
+* Atomic operations on a counter
+
+.play snippets/07-likes-atomic.go /START DISPLAY/,/END DISPLAY/
+
+- Most modern CPUs provide hardware instructions for atomic operations.
+- Use `sync/atomic` for atomic access to a single counter.
+- Several atomic operations do not automatically form one transaction.
+- A safe read is not proof that all workers have finished.
+
+: Das ausgeblendete Testprogramm startet 10.000 Goroutinen, wartet mit einer WaitGroup auf deren Abschluss und gibt 10000 likes aus.
+: atomic.Int64 gibt es seit Go 1.19. Nicht nach der ersten Verwendung kopieren.
+: Atomare Updates nicht mit ungeschützten normalen Reads mischen.
+: https://pkg.go.dev/sync/atomic
+
+* Wait for completion with a WaitGroup
+
+.play snippets/07-likes-waitgroup.go /START DISPLAY/,/END DISPLAY/
+
+Register work before starting it; wait before using the final result.
+A WaitGroup waits for completion; it does not protect shared data.
+
+: Ausschnitt aus main, Imports fmt, sync und sync/atomic. Ausgabe: 10000.
+: WaitGroup zählt abgeschlossene Aufgaben; atomic schützt die Updates. Zwei unterschiedliche Aufgaben!
+: https://pkg.go.dev/sync#WaitGroup
+
+* Parallel loops: checking numbers for primality
+
+.play snippets/07-parallel-primes.go /func ParallelFor/,
+
+
+: ProbablyPrime prüft die übergebene Zahl mit math/big und gibt sie bei positivem Ergebnis aus. ParallelFor ruft diese Funktion für alle Werte von 0 bis 999 nebenläufig auf. Die Reihenfolge der Zahlen ist nicht festgelegt; All checks finished erscheint erst nach Abschluss aller Prüfungen.
+: Jeder ParallelFor-Aufruf besitzt seine eigene WaitGroup. Der Wrapper ruft Done auf, die übergebene Funktion erledigt nur die Arbeit und muss nebenläufig sicher aufrufbar sein.
+: Rückbezug auf funktionale Programmierung: Die Bibliothek steuert die Ausführung, der Aufrufer liefert das Verhalten.
+: Ein globaler WaitGroup würde unabhängige Aufrufe koppeln. Eine Goroutine pro Element passt außerdem nicht zu jeder Eingabegröße.
+
+# Temporarily disabled: WaitGroup exercise (solution already shown earlier).
+# * Exercise: wait for all goroutines
+#
+# This is the atomic counter from the previous example.
+#
+# .play snippets/07-waitgroup-exercise.go /var likes/,
+#
+# Replace Sleep with a WaitGroup. Print the final result only after all
+# 10,000 goroutines have finished.
+#
+# : Ursprüngliche Übung wiederhergestellt: Die Studierenden ergänzen selbst eine WaitGroup. Add vor dem Start jeder Goroutine, Done nach deren Arbeit, Wait vor der Ausgabe. Atomics bleiben für den gemeinsamen Zähler erforderlich. Keine Channels vorwegnehmen.
+# : Die Startversion ist ausführbar und verwendet atomare Zugriffe für Lesen und Schreiben. Sleep ist absichtlich nur ein unzuverlässiger Ersatz für das Warten auf den Abschluss.
+#
+
+* Java virtual threads
+
+Java also supports virtual threads (finalized in Java 21).
+
+#lang java
+
+    Thread task = Thread.startVirtualThread(() -> {
+        System.out.println("Hello from a virtual thread");
+    });
+    task.join();
+
+- The runtime schedules many virtual threads onto OS threads.
+- Useful for many tasks that spend time waiting.
+- More virtual threads do not create more CPU cores.
+
+: Java 21 erschien 2023. Goroutines und Java Virtual Threads sind verwandte Konzepte mit unterschiedlichen APIs und Laufzeitdetails.
+: https://inside.java/2023/09/19/the-arrival-of-java-21/
 
 * Go Channels
 .image img/06-go-concurrency.jpeg
@@ -256,55 +478,35 @@ Use a waitgroup to wait for all threads to finish before printing the final resu
 * Buffered Channels
 .image img/06-buffered-channel.png 400 _
 
-* Channel Constraints
+* Channel directions
 
-Constraints can improve the expression of intent and tighten the type system
+Use channel types to express what an API permits.
 
-  chan   // read-write
-  <-chan // read only
-  chan<- // write only
+#lang go
 
-E. g. from this channel, you are only allowed to read:
+    var both chan string        // send and receive
+    var input <-chan string     // receive only
+    var output chan<- string    // send only
 
-    func log(cs <-chan string) { ...
+    func logMessages(input <-chan string) {
+        for message := range input {
+            fmt.Println(message)
+        }
+    }
 
-- These added constraints can improve the expression of intent and tighten the type system
-- It is considered a good practice to specify the direction of your channels in public APIs.
+The compiler rejects a send through a receive-only channel.
 
+: Die Richtung ersetzt keine Vereinbarung darüber, wer den Channel schließt.
 
-: https://stackoverflow.com/questions/31920353/whats-the-difference-between-chan-and-chan-as-a-function-return-type
+* Send and receive
 
-: * Lecturer 1: A simple example
-: No Goroutine used yet:
+.play snippets/07-channel-send.go /START DISPLAY/,/END DISPLAY/
 
-: .play ../src/concurrent/channels/lecturer/lecturer1/main.go /lecturer/,/EOF/
+- Unbuffered: communication waits for a matching sender and receiver.
+- Buffered: sending can proceed while space is available.
+- Receiving waits if there is no value and the channel is still open.
 
-: What output do you expect?
-
-: * Lecturer 2: First Goroutine
-: Let's call `lecturer()` in a Goroutine:
-
-: .play ../src/concurrent/channels/lecturer/lecturer2/main.go /lecturer/,/EOF/
-
-: What output do you expect?
-
-* Channels
-- Go routines can use channels for safe communication
-- Construct a channel
-
-    c := make(chan int)     // buffer size = 0
-    c := make(chan int, 10) // buffer size = 10
-
-- Send to channel
-
-    c <- 1
-
-- Read from channel
-
-    x = <- c
-
-- size = 0 (=default): Sender blocks until a reader requests a value from the channel
-- size = n: Sender is not blocked until the buffer size is reached
+: Gepufferten Channel mit make(chan int, 10) erzeugen. Die Kapazität verändert das Blockierverhalten, nicht den Typ der Werte.
 
 * Channels
 
@@ -322,116 +524,197 @@ We can also return an (outgoing) channel instead of passing it as parameter:
 
 .play ../src/concurrent/channels/lecturer/lecturer4/main.go /lecturer/,/EOF/
 
-* Channels: Deadlocks
-The following code might look good at first sight, but causes a deadlock:
+* Your guess: What happens?
 
-.play ../src/concurrent/channels/deadlock/main.go
+.play snippets/07-channel-deadlock.go /START DISPLAY/,/END DISPLAY/
 
-Expected output?
+What changes with capacity 1? With capacity 2?
 
-* Channels: Deadlocks
+: Nicht schon im Titel oder Code die Lösung verraten.
 
-Same code, but with a channel with buffer size 2 (instead of 0):
+*
 
-.play ../src/concurrent/channels/deadlock/fixed/main.go
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
 
-* Channel and Errors
-- Channel can be closed. Readers will return immediately. Successive writes will cause panic.
+* Buffer capacity and deadlock
 
-    close(c)
+.play snippets/07-channel-buffered.go /START DISPLAY/,/END DISPLAY/
 
-- If a channel was closed, the reader gets "false" as return code (second return value)
+- Capacity 0: the first send blocks; there is no concurrent receiver.
+- Capacity 1: the second send blocks; the buffer is full.
+- Capacity 2: both sends complete; the program prints 1 and 2.
+- A concurrent receiver also lets an unbuffered channel make progress.
 
-    value, ok := <-c
+A buffer postpones blocking; it does not fix every communication protocol.
 
-- Reading from a channel until closed
+: Ablauf für jede Kapazität an der Tafel durchgehen: Wo kann die nächste Operation stattfinden?
 
-    for {
-        x, ok := <-c
-        if !ok {
-            break
-        }
-        // do something with x
-    }
-    // channel closed
+* Your guess: Receiving after close
 
+.play snippets/07-channel-close.go /START DISPLAY/,/END DISPLAY/
+
+What are the two lines of output? What would another send do?
+
+: Raten lassen: Schließen verwirft keine gepufferten Werte.
+
+*
+
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
+
+* Closing a channel
+
+- Output: 7 true, then 0 false.
+- Buffered values are received before the zero value with `ok` equal to `false`.
+- Sending to a closed channel panics; closing it twice also panics.
+- The sending side closes after all sends are finished.
+
+.play snippets/07-channel-range.go /START DISPLAY/,/END DISPLAY/
+
+`range` ends when the channel is closed and drained.
+
+: Ein Channel muss nicht allein zur Speicherfreigabe geschlossen werden. close ist ein Protokollsignal: Es kommen keine weiteren Werte.
+: https://go.dev/ref/spec#Close
 
 * Exercise 1: Generator
 Write a generator for Fibonacci numbers, i.e. a function that returns a channel where the next Fibonacci number can be read.
 
 .play ../src/concurrent/channels/fibonacci/main.go /MAIN/,/EOF/
 
+Run uses the reference implementation; your task is to write `fib`.
+
+What happens to the generator when the caller stops after ten values?
+
+: Der endlose Generator kann beim nächsten Send hängen bleiben. Beim späteren Abbruch-Beispiel diese Frage wieder aufgreifen.
+
+* Anne & Bart: the shared producer
+
+.play ../src/concurrent/channels/lecturer/lecturer5/main.go /func lecturer/,/^}/
+
+Each call starts a goroutine and returns its channel.
+It sends five messages; `speed` scales the random delay between messages.
+
+: Dies ist dieselbe lecturer-Funktion für die folgenden drei Beispiele: feste Empfangsreihenfolge, Fan-in und select. Sie schließt ihren Channel nicht. Nach der fünften Nachricht und der letzten Wartezeit endet die Producer-Goroutine.
+
 * Lecturer 3: Anne & Bart
-We're adding another (slower) lecturer to make it more interesting:
+Using the producer just shown: receive from Anne, then from Bart.
 
-.play ../src/concurrent/channels/lecturer/lecturer5/main.go /lecturer/,/EOF/
+.play ../src/concurrent/channels/lecturer/lecturer5/main.go /func main/,/EOF/
 
-#* Ping Pong
-#.play ../src/concurrent/channels/pingpong/pingpong.go /Ball/,/EOF/
+Does a ready message from Anne have to wait while we receive from Bart?
+
+: Ja. Die feste Empfangsreihenfolge koppelt den Durchsatz an den langsameren Produzenten. Motivation für Fan-in und select.
 
 * Lecturer 4: Fan In
+Merge the same Anne and Bart producers into one output.
+
 .play ../src/concurrent/channels/lecturer/lecturer6/main.go /START/,/EOF/
 
+This sketch forwards messages indefinitely. Who stops the forwarding goroutines?
+
+: Die Demo-Produzenten senden je fünf Werte, schließen aber nicht. Danach bleiben die Weiterleiter blockiert, bis der Prozess endet.
+: In einem Server wäre das ein Goroutine-Leak. Für endliche Streams: Eingaben schließen, per range lesen und den Ausgang nach Abschluss aller Weiterleiter schließen.
+
 * Lecturer 5: Select
-.play ../src/concurrent/channels/lecturer/lecturer7/main.go /lecturer/,/EOF/
+
+Use the same producers; receive from whichever channel is ready.
+.play ../src/concurrent/channels/lecturer/lecturer7/main.go /func main/,/EOF/
 
 * Select
-The `select` statement is like a `switch`, but the decision is based on ability to communicate rather than equal values.
+
+Wait for a communication operation that can proceed.
 
 .code snippets/cp /select/,/}/
 
-Without default case, the select blocks until a message is received on one of the channels.
+- Cases can send or receive.
+- If several cases are ready, one is chosen pseudo-randomly.
+- Without `default`, select waits until a case is ready.
+- With `default`, it proceeds immediately if none is ready.
+
+: Ein default in einer Endlosschleife kann Busy Waiting verursachen. select gibt dem ersten Case keine Priorität.
+: https://go.dev/ref/spec#Select_statements
 
 * Exercise 2: Timeout
-Write a function `setTimeout()` that times out an operation after a given amount of time. Hint: Have a look at the built-in `time.After()` function and make use of the `select` statement.
 
-.play ../src/concurrent/channels/timeout/main.go /MAIN/,/EOF/
+Write a function `setTimeout` taking a task and a duration.
+Use `select` and `time.After`.
 
-: * Fan In
-: - Merge n channels into one
-: .code ../src/concurrent/channels/fan/fanin.go /FanIn/,/FanIn OMIT/
+.play snippets/07-timeout.go /func main/,
 
-: einfächern, zusammenführen
+Run uses the reference implementation; your task is to write `setTimeout`.
 
-: * Fan Out
-: - Read tasks from a channel and start parallel processing. Results will be written in a result channel.
-: .code ../src/concurrent/channels/fan/fanout.go /FanOut/,/EOF OMIT/
+Does returning a timeout also stop the task?
 
-: auffächern
+: time.After ist eine Funktion aus Paket time, kein eingebautes Sprachkonstrukt. Erst Lösung diskutieren, dann weiter.
 
-* Go really supports concurrency
+*
 
-Really.
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
 
-- It's routine to create thousands of goroutines in one program.
- (not unusual to debug a program after it had created even millions goroutines)
-- With Go you can solve sync problems with channels
-- Channels use Message Passing instead of locks
+* A timeout stops waiting
 
-More information about Go and concurrency:
+.play snippets/07-timeout.go /START DISPLAY/,/END DISPLAY/
 
-.link https://youtu.be/f6kdp27TYZs?t=1
+- Capacity 1 lets a completed task send even after the caller leaves.
+- The task itself keeps running; it may never finish.
 
-: * Java like BlockingQueue with Channels
-: .code ../src/concurrent/channels/blockingqueue/blockingqueue.go /BlockingQueue/,/EOF/
+: Imports fmt und time. Beide Folien nutzen dasselbe vollständige Programm: zuerst den Aufrufer, dann die Implementierung. Der Task läuft nach dem Timeout weiter; main wartet in dieser Demo noch kurz, um das sichtbar zu machen.
+: Ein Puffer löst hier genau den einmaligen Ergebnisversand, nicht allgemeinen Abbruch.
 
-: * Java like BlockingQueue - Test
-: .code ../src/concurrent/channels/blockingqueue/blockingqueue_test.go /TestBlockingQueue/,/EOF OMIT/
+* Timeout: the caller keeps running
 
-: * Java like BlockingQueue with Locks (Low Level)
-: .code ../src/concurrent/locks/blockingqueue/blockingqueue.go /BlockingQueue/,/A1/
+.play snippets/07-timeout.go /func main/,
 
-: * Java like BlockingQueue with Locks (Low Level)
-: .code ../src/concurrent/locks/blockingqueue/blockingqueue.go /Put/,/A2/
+The timeout returns first. The task still finishes later.
 
-* Dining Philosophers
+: Derselbe Aufrufer wie in der Übung. Die zusätzliche Wartezeit am Ende dient nur der Demonstration, damit der Prozess nicht vor dem Task endet; sie ist keine allgemeine Abschluss-Synchronisation.
+
+* Bounded concurrency
+
+What happens if one million requests all start a database query?
+
+- Goroutines consume memory and scheduling work.
+- Databases, sockets, and downstream services have limits.
+- Use a fixed number of workers for a stream of jobs.
+- A bounded job channel makes producers wait when workers fall behind.
+
+: Backpressure: Rückstau wird an den Produzenten weitergegeben. Auch Abbruch beim Senden auf den Job-Channel berücksichtigen.
+
+* Choosing a concurrency tool
+
+- *Goroutine*: start an independent task.
+- *WaitGroup*: wait for tasks to finish.
+- *Mutex*: protect shared state and invariants.
+- *Atomic*: update a single counter or flag.
+- *Channel*: transfer values and coordinate ownership.
+- *Select* *and* *context*: wait for alternatives and signal cancellation.
+
+: Channels können intern Locks verwenden. Message Passing ist ein Programmiermodell, keine Garantie einer lockfreien Implementierung.
+: Das Senden eines Zeigers verhindert keine Datenrennen, wenn Sender und Empfänger danach beide das Objekt verändern.
 
 * Exercise 3: Dining Philosophers
 
 .image img/06-dining-philosophers.png 400 _
 
-5 philosophers think either or eat. To eat the spaghetti each need 2 forks.
-A hungry philosopher sits down, takes the right fork, then the left, eats, then puts the left fork on the table, then the right. Everyone uses only the one to the left or to the right of his place.
+Five philosophers alternate between thinking and eating.
+Each needs both adjacent forks to eat.
+
+What can happen if everyone takes the right fork and waits for the left?
+
+: Alle nehmen eine Gabel: Jetzt wartet jeder auf seinen Nachbarn. Den Kreis gemeinsam an der Abbildung verfolgen.
+
+*
+
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
+
+* Deadlock, starvation, and livelock
+
+- *Deadlock*: everyone in a waiting cycle is blocked.
+- *Starvation*: one philosopher keeps missing out while others eat.
+- *Livelock*: everyone repeatedly retries without making progress.
+
+Releasing one fork and retrying can avoid holding it forever, but does not guarantee progress.
+
+: Deadlock-Freiheit ist nicht Fairness. Eine feste globale Reihenfolge beim Erwerb von Ressourcen ist eine weitere mögliche Strategie.
 
 * Dining Philosophers with Channels
 
@@ -443,11 +726,12 @@ A hungry philosopher sits down, takes the right fork, then the left, eats, then 
 - Philosopher puts the forks back via the putForkChannel
 
 * Dining Philosophers - Hints
-- The table itself should be a Go Routine and should handle all forks in a single thread. This makes synchronization easy.
-- The philosopher itself should be kept simple. It uses mainly the API of the table
-- Never grab one fork and wait for the other. This is a deadlock situation.
-- If you can't get the second fork, you should immediately release the first one.
-- The philosopher loop looks like this:
+- One table goroutine owns the fork state; philosophers send requests.
+- Grant both forks together, or keep the request pending.
+- A philosopher returns both forks after eating.
+- Define how pending requests get a turn; avoiding deadlock is not enough.
+
+#lang go
 
     // Main loop
     func (p *Philosopher) run() {
@@ -459,11 +743,14 @@ A hungry philosopher sits down, takes the right fork, then the left, eats, then 
         }
     }
 
-: * Wrong Solutions
-: - There are many wrong solutions on the web.
-: - Most of them share the problem that the Philosopher picks up the left fork (implemented with channels or locks) and immediately the right fork.
-: - The problem arises, when the second fork is in use. There is a potential deadlock, when all Philosophers wait on the second fork.
-: - In theory a deadlock occurs if there is a cycle in the Resource Allocation Graph.
+* Summary
 
-.link https://play.golang.org/p/rXCotNNY24
+- Concurrency overlaps tasks; parallelism executes work simultaneously.
+- Starting, synchronizing, and stopping work are separate responsibilities.
+- Protect shared state, or give it a clear owner.
+- Channels need a protocol for sending, receiving, and completion.
+- Check safety, progress, and resource limits; use the race detector.
 
+.link https://go.dev/doc/articles/race_detector Go race detector
+.link https://go.dev/blog/pipelines Pipelines and cancellation
+.link https://go.dev/ref/mem Go memory model

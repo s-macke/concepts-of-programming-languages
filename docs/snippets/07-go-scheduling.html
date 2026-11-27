@@ -1,0 +1,94 @@
+<svg width="960" height="365" viewBox="0 0 960 365" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cp-sched-title cp-sched-desc">
+<title id="cp-sched-title">OS threads, Go, and JavaScript scheduling</title>
+<desc id="cp-sched-desc">On the left, Java tasks each use a platform thread backed by an OS thread. On the right, Go schedules four goroutines onto two OS threads. In the middle, one JavaScript event loop executes callbacks on one OS thread. The kernel schedules threads onto cores in all three models. JavaScript I/O is handled outside its execution thread.</desc>
+<defs><marker id="cp-sched-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#777"/></marker></defs>
+<g font-family="Arial, sans-serif" fill="#222" text-anchor="middle">
+<rect x="1" y="1" width="308" height="330" rx="10" fill="#f8fafc" stroke="#c8d4de"/>
+<text x="155" y="30" font-size="23" fill="#222">Java: platform threads</text>
+<text x="155" y="59" font-size="18" fill="#008e9b">Tasks</text>
+<rect x="18" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="48.5" y="96" font-size="18" fill="#222">Task 1</text>
+<rect x="89" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="119.5" y="96" font-size="18" fill="#222">Task 2</text>
+<rect x="160" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="190.5" y="96" font-size="18" fill="#222">Task 3</text>
+<rect x="231" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="261.5" y="96" font-size="18" fill="#222">Task 4</text>
+<text x="155" y="139" font-size="18" fill="#555">One OS thread per task</text>
+<path d="M48.5 148 L48.5 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="18" y="177" width="61" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="48.5" y="201" font-size="18" fill="#222">T1</text>
+<path d="M119.5 148 L119.5 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="89" y="177" width="61" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="119.5" y="201" font-size="18" fill="#222">T2</text>
+<path d="M190.5 148 L190.5 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="160" y="177" width="61" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="190.5" y="201" font-size="18" fill="#222">T3</text>
+<path d="M261.5 148 L261.5 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="231" y="177" width="61" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="261.5" y="201" font-size="18" fill="#222">T4</text>
+<text x="155" y="245" font-size="18" fill="#b56613">Kernel schedules threads</text>
+<path d="M48.5 253 L81 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M119.5 253 L81 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M190.5 253 L229 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M261.5 253 L229 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="22" y="283" width="118" height="36" rx="4" fill="#deebf7" stroke="#2879b0" stroke-width="1.5"/>
+<text x="81.0" y="307" font-size="18" fill="#222">Core 1</text>
+<rect x="170" y="283" width="118" height="36" rx="4" fill="#deebf7" stroke="#2879b0" stroke-width="1.5"/>
+<text x="229.0" y="307" font-size="18" fill="#222">Core 2</text>
+<rect x="651" y="1" width="308" height="330" rx="10" fill="#f8fafc" stroke="#c8d4de"/>
+<text x="805" y="30" font-size="23" fill="#222">Go</text>
+<text x="805" y="59" font-size="18" fill="#008e9b">Goroutines</text>
+<rect x="668" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="698.5" y="96" font-size="18" fill="#222">G1</text>
+<rect x="739" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="769.5" y="96" font-size="18" fill="#222">G2</text>
+<rect x="810" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="840.5" y="96" font-size="18" fill="#222">G3</text>
+<rect x="881" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="911.5" y="96" font-size="18" fill="#222">G4</text>
+<text x="805" y="139" font-size="18" fill="#008e9b">Go runtime schedules</text>
+<g fill="none" stroke="#777" stroke-width="1.5">
+<path d="M698.5 160 H911.5"/>
+<path d="M698.5 148 V160"/>
+<path d="M769.5 148 V160"/>
+<path d="M840.5 148 V160"/>
+<path d="M911.5 148 V160"/>
+<path d="M731 160 V174" marker-end="url(#cp-sched-arrow)"/>
+<path d="M879 160 V174" marker-end="url(#cp-sched-arrow)"/>
+</g>
+<rect x="672" y="177" width="118" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="731.0" y="201" font-size="18" fill="#222">OS thread 1</text>
+<rect x="820" y="177" width="118" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="879.0" y="201" font-size="18" fill="#222">OS thread 2</text>
+<text x="805" y="245" font-size="18" fill="#b56613">Kernel schedules threads</text>
+<path d="M731 253 L731 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M879 253 L879 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="672" y="283" width="118" height="36" rx="4" fill="#deebf7" stroke="#2879b0" stroke-width="1.5"/>
+<text x="731.0" y="307" font-size="18" fill="#222">Core 1</text>
+<rect x="820" y="283" width="118" height="36" rx="4" fill="#deebf7" stroke="#2879b0" stroke-width="1.5"/>
+<text x="879.0" y="307" font-size="18" fill="#222">Core 2</text>
+<rect x="326" y="1" width="308" height="330" rx="10" fill="#f8fafc" stroke="#c8d4de"/>
+<text x="480" y="30" font-size="23" fill="#222">JavaScript</text>
+<text x="480" y="59" font-size="18" fill="#008e9b">Callbacks / continuations</text>
+<rect x="343" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="373.5" y="96" font-size="18" fill="#222">C1</text>
+<rect x="414" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="444.5" y="96" font-size="18" fill="#222">C2</text>
+<rect x="485" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="515.5" y="96" font-size="18" fill="#222">C3</text>
+<rect x="556" y="72" width="61" height="36" rx="4" fill="#def1f3" stroke="#008e9b" stroke-width="1.5"/>
+<text x="586.5" y="96" font-size="18" fill="#222">C4</text>
+<text x="480" y="139" font-size="18" fill="#008e9b">Event loop: one at a time</text>
+<path d="M373.5 148 L480 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M444.5 148 L480 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M515.5 148 L480 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<path d="M586.5 148 L480 174" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="390" y="177" width="180" height="36" rx="4" fill="#ffead2" stroke="#b56613" stroke-width="1.5"/>
+<text x="480.0" y="201" font-size="18" fill="#222">One JS thread</text>
+<text x="480" y="245" font-size="18" fill="#b56613">Kernel schedules threads</text>
+<path d="M480 253 L480 280" stroke="#777" stroke-width="1.5" marker-end="url(#cp-sched-arrow)"/>
+<rect x="390" y="283" width="180" height="36" rx="4" fill="#deebf7" stroke="#2879b0" stroke-width="1.5"/>
+<text x="480.0" y="307" font-size="18" fill="#222">One core at a time</text>
+<text x="480" y="357" font-size="17" fill="#555">Assignments can change over time; Go processors (P) omitted.</text>
+</g></svg>

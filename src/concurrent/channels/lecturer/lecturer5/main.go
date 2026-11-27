@@ -21,8 +21,8 @@ func main() {
 	a := lecturer("Anne", 1)
 	b := lecturer("Bart", 2)
 	for i := 0; i < 5; i++ {
-		fmt.Printf(<-a)
-		fmt.Printf(<-b)
+		fmt.Print(<-a)
+		fmt.Print(<-b)
 	}
 }
 

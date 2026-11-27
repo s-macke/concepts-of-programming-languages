@@ -1,0 +1,26 @@
+<!-- Same work and time scale in both examples; switching overhead omitted. -->
+<svg width="960" height="310" viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cp-time-title cp-time-desc">
+<title id="cp-time-title">Concurrent tasks on one core and parallel tasks on two cores</title>
+<desc id="cp-time-desc">On one core, tasks A and B alternate in six equal time slices. On two cores, A and B each run for three slices simultaneously. Both diagrams use the same time scale.</desc>
+<defs><marker id="cp-time-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#555"/></marker></defs>
+<g font-family="Arial, sans-serif" font-size="22" fill="#222">
+<text x="0" y="27" font-weight="bold">One core: taking turns</text>
+<text x="0" y="84">Core 1</text>
+<g fill="#deebf7" stroke="#2879b0" stroke-width="2">
+<rect x="155" y="51" width="100" height="46"/><rect x="355" y="51" width="100" height="46"/><rect x="555" y="51" width="100" height="46"/>
+</g>
+<g fill="#ffead2" stroke="#b56613" stroke-width="2">
+<rect x="255" y="51" width="100" height="46"/><rect x="455" y="51" width="100" height="46"/><rect x="655" y="51" width="100" height="46"/>
+</g>
+<g text-anchor="middle"><text x="205" y="82">A</text><text x="305" y="82">B</text><text x="405" y="82">A</text><text x="505" y="82">B</text><text x="605" y="82">A</text><text x="705" y="82">B</text></g>
+<line x1="155" y1="115" x2="810" y2="115" stroke="#555" stroke-width="2" marker-end="url(#cp-time-arrow)"/><text x="830" y="123">Time</text>
+<text x="0" y="163" font-weight="bold">Two cores: at the same time</text>
+<text x="0" y="208">Core 1</text><text x="0" y="262">Core 2</text>
+<rect x="155" y="177" width="300" height="44" fill="#deebf7" stroke="#2879b0" stroke-width="2"/>
+<rect x="155" y="231" width="300" height="44" fill="#ffead2" stroke="#b56613" stroke-width="2"/>
+<text x="305" y="207" text-anchor="middle">A</text><text x="305" y="261" text-anchor="middle">B</text>
+<line x1="455" y1="170" x2="455" y2="285" stroke="#888" stroke-dasharray="4 5"/>
+<text x="480" y="207" fill="#555">Both tasks finished</text>
+<line x1="155" y1="293" x2="810" y2="293" stroke="#555" stroke-width="2" marker-end="url(#cp-time-arrow)"/><text x="830" y="301">Time</text>
+</g>
+</svg>

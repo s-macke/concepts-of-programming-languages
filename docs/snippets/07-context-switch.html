@@ -1,0 +1,21 @@
+<!-- Schematic timing: widths are illustrative, not measured durations. -->
+<svg width="960" height="280" viewBox="0 0 960 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cp-switch-title cp-switch-desc">
+<title id="cp-switch-title">Direct and indirect costs of a context switch</title>
+<desc id="cp-switch-desc">Three short blue steps show entering kernel mode and saving CPU state, scheduling the next task, and restoring CPU state to resume in user mode. A longer orange bar shows subsequent Level 2 cache misses. Time flows to the right. Durations are schematic and not to scale.</desc>
+<defs><marker id="cp-switch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#333"/></marker></defs>
+<g font-family="Arial, sans-serif" font-size="21" fill="#222">
+<g fill="#009fda"><rect x="10" y="0" width="18" height="38"/><rect x="28" y="38" width="18" height="38"/><rect x="46" y="76" width="18" height="38"/></g>
+<text x="44" y="26">Enter kernel mode; save CPU state</text>
+<text x="62" y="64">Scheduler selects the next task</text>
+<text x="80" y="102">Restore CPU state; resume in user mode</text>
+<g fill="#ef9600"><rect x="64" y="114" width="366" height="46"/><rect x="490" y="114" width="420" height="46"/></g>
+<text x="80" y="145">Level 2 cache misses</text>
+<text x="459" y="146" text-anchor="middle">…</text>
+<text x="80" y="184" font-size="19" fill="#555">The new task runs, but its working set may need to be loaded into the cache.</text>
+<line x1="10" y1="211" x2="922" y2="211" stroke="#333" stroke-width="3" marker-end="url(#cp-switch-arrow)"/>
+<text x="470" y="237" text-anchor="middle" font-size="20">Time</text>
+<text x="925" y="237" text-anchor="end" font-size="18" fill="#555">Schematic — not to scale</text>
+<rect x="10" y="252" width="24" height="20" fill="#009fda"/><text x="44" y="269" font-size="20">Direct costs</text>
+<rect x="240" y="252" width="24" height="20" fill="#ef9600"/><text x="274" y="269" font-size="20">Indirect costs</text>
+</g>
+</svg>

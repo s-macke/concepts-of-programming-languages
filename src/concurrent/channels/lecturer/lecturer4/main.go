@@ -20,7 +20,7 @@ func lecturer() <-chan string {
 func main() {
 	c := lecturer()
 	for i := 0; i < 5; i++ {
-		fmt.Printf(<-c)
+		fmt.Print(<-c)
 	}
 }
 
