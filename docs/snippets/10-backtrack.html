@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:960px;display:block" viewBox="0 0 960 385" role="img" aria-label="Backtracking in source order without indexing">
+<g font-family="Arial, sans-serif" font-size="21" letter-spacing="0" fill="#222">
+<g font-size="18" font-weight="bold" fill="#00648c">
+<text x="10" y="23">#</text>
+<text x="49" y="23">Current goal</text>
+<text x="305" y="23">Tested against</text>
+<text x="477" y="23">Result</text>
+</g>
+<g transform="translate(0 34)">
+<rect y="0" width="960" height="38" fill="#fff3e8"/>
+<path d="M0 0H960" stroke="#ccd7df"/>
+<text x="10" y="25" fill="#536470">5</text>
+<text x="49" y="25" font-family="Arial, sans-serif" font-size="20">Request next solution</text>
+<text x="305" y="25" font-weight="bold"></text>
+<text x="477" y="25" fill="#a33f14">Resume the second goal after Fact 2.</text>
+<path d="M0 38H960" stroke="#ccd7df"/>
+<text x="10" y="64" fill="#536470">6</text>
+<text x="49" y="64" font-family="Menlo, monospace" font-size="20">likes(sally,dan)</text>
+<text x="305" y="64" font-weight="bold">Fact 3</text>
+<text x="477" y="64" fill="#a33f14">Fails. Go back and undo X and Y.</text>
+<path d="M0 76H960" stroke="#ccd7df"/>
+<text x="10" y="102" fill="#536470">7</text>
+<text x="49" y="102" font-family="Menlo, monospace" font-size="20">likes(X,Y)</text>
+<text x="305" y="102" font-weight="bold">Fact 2</text>
+<text x="477" y="102" fill="#222">Bind X = sally and Y = dan.</text>
+<rect y="115" width="960" height="38" fill="#eaf4f8"/>
+<path d="M0 115H960" stroke="#ccd7df"/>
+<text x="10" y="140" fill="#536470">8</text>
+<text x="49" y="140" font-family="Menlo, monospace" font-size="20">likes(dan,sally)</text>
+<text x="305" y="140" font-weight="bold">Fact 1</text>
+<text x="477" y="140" fill="#00648c">Match. Second answer: X = sally, Y = dan.</text>
+<rect y="153" width="960" height="38" fill="#fff3e8"/>
+<path d="M0 153H960" stroke="#ccd7df"/>
+<text x="10" y="178" fill="#536470">9</text>
+<text x="49" y="178" font-family="Arial, sans-serif" font-size="20">Request next solution</text>
+<text x="305" y="178" font-weight="bold"></text>
+<text x="477" y="178" fill="#a33f14">Resume the second goal after Fact 1.</text>
+<path d="M0 191H960" stroke="#ccd7df"/>
+<text x="10" y="217" fill="#536470">10</text>
+<text x="49" y="217" font-family="Menlo, monospace" font-size="20">likes(dan,sally)</text>
+<text x="305" y="217" font-weight="bold">Facts 2–3</text>
+<text x="477" y="217" fill="#a33f14">Both fail. Go back and undo X and Y.</text>
+<path d="M0 229H960" stroke="#ccd7df"/>
+<text x="10" y="255" fill="#536470">11</text>
+<text x="49" y="255" font-family="Menlo, monospace" font-size="20">likes(X,Y)</text>
+<text x="305" y="255" font-weight="bold">Fact 3</text>
+<text x="477" y="255" fill="#222">Bind X = josh and Y = brittney.</text>
+<path d="M0 268H960" stroke="#ccd7df"/>
+<text x="10" y="293" fill="#536470">12</text>
+<text x="49" y="293" font-family="Menlo, monospace" font-size="20">likes(brittney,josh)</text>
+<text x="305" y="293" font-weight="bold">Facts 1–3</text>
+<text x="477" y="293" fill="#a33f14">All fail. No candidates remain.</text>
+<text x="10" y="339" font-weight="bold" fill="#00648c">Backtracking resumes a previous search. A new goal starts at Fact 1.</text>
+</g></g></svg>

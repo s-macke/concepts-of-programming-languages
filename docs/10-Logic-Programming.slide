@@ -15,6 +15,7 @@ https://www.qaware.de
 - Turing complete
 - Programs consist of a knowledge base containing facts and rules
 - You cannot give "steps" how to solve the problem
+- You specify relationships. The order of rules and goals affects the search.
 - User posts a goal (query)
 - Prolog interpreter uses rules and facts to find a solution
 - Why Prolog:
@@ -22,23 +23,22 @@ https://www.qaware.de
 
 * Motivation from Hacker News comments
 
-1. Prolog really is such a fantastic system, if I can justify its usage then I won't hesitate to do so. Most of the time I'll call a language that I find to be powerful a "power tool", but that doesn't apply here. Prolog is beyond a power tool. A one-off bit of experimental tech built by the greatest minds of a forgotten generation.
+_“Prolog_ _really_ _is_ _such_ _a_ _fantastic_ _system,_ _if_ _I_ _can_ _justify_ _its_ _usage_ _then_ _I_ _won't_ _hesitate_ _to_ _do_ _so._ _Most_ _of_ _the_ _time_ _I'll_ _call_ _a_ _language_ _that_ _I_ _find_ _to_ _be_ _powerful_ _a_ _‘power_ _tool’,_ _but_ _that_ _doesn't_ _apply_ _here._ _Prolog_ _is_ _beyond_ _a_ _power_ _tool._ _A_ _one-off_ _bit_ _of_ _experimental_ _tech_ _built_ _by_ _the_ _greatest_ _minds_ _of_ _a_ _forgotten_ _generation.”_
 
-2. In university, Learning prolog was my first encounter with the idea that my IQ may not be as high as I thought
+_“In_ _university,_ _Learning_ _prolog_ _was_ _my_ _first_ _encounter_ _with_ _the_ _idea_ _that_ _my_ _IQ_ _may_ _not_ _be_ _as_ _high_ _as_ _I_ _thought”_
 
-3. Always felt this would be language that Sherlock Holmes would use...so be sure to wear the hat when learning it
+_“Always_ _felt_ _this_ _would_ _be_ _language_ _that_ _Sherlock_ _Holmes_ _would_ _use...so_ _be_ _sure_ _to_ _wear_ _the_ _hat_ _when_ _learning_ _it”_
 
-4. I really enjoyed learning Prolog in university, but it is a weird language. I think that 98% of tasks I would not want to use Prolog for, but for that remaining 2% of tasks it's extremely well suited for.
+_“I_ _really_ _enjoyed_ _learning_ _Prolog_ _in_ _university,_ _but_ _it_ _is_ _a_ _weird_ _language._ _I_ _think_ _that_ _98%_ _of_ _tasks_ _I_ _would_ _not_ _want_ _to_ _use_ _Prolog_ _for,_ _but_ _for_ _that_ _remaining_ _2%_ _of_ _tasks_ _it's_ _extremely_ _well_ _suited_ _for.”_
 
 
 * Motivation from Hacker News comments
 
-5.
-When I entered university for my Bachelors, I was 28 years old and already worked for 5 or 6 years as a self-taught programmer in the industry. In the first semester, we had a Logic Programming class and it was solely taught in Prolog. At first, I was mega overwhelmed. It was so different than anything I did before and I had to unlearn a lot of things that I was used to in "regular" programming. At the end of the class, I was a convert! It also opened up my mind to functional programming and mathematical/logical thinking in general.
+_“When_ _I_ _entered_ _university_ _for_ _my_ _Bachelors,_ _I_ _was_ _28_ _years_ _old_ _and_ _already_ _worked_ _for_ _5_ _or_ _6_ _years_ _as_ _a_ _self-taught_ _programmer_ _in_ _the_ _industry._ _In_ _the_ _first_ _semester,_ _we_ _had_ _a_ _Logic_ _Programming_ _class_ _and_ _it_ _was_ _solely_ _taught_ _in_ _Prolog._ _At_ _first,_ _I_ _was_ _mega_ _overwhelmed._ _It_ _was_ _so_ _different_ _than_ _anything_ _I_ _did_ _before_ _and_ _I_ _had_ _to_ _unlearn_ _a_ _lot_ _of_ _things_ _that_ _I_ _was_ _used_ _to_ _in_ _‘regular’_ _programming._ _At_ _the_ _end_ _of_ _the_ _class,_ _I_ _was_ _a_ _convert!_ _It_ _also_ _opened_ _up_ _my_ _mind_ _to_ _functional_ _programming_ _and_ _mathematical/logical_ _thinking_ _in_ _general._
 
-I still think that Prolog should be mandatory for every programmer. It opens up the mind in such a logical way... Love it.
+_I_ _still_ _think_ _that_ _Prolog_ _should_ _be_ _mandatory_ _for_ _every_ _programmer._ _It_ _opens_ _up_ _the_ _mind_ _in_ _such_ _a_ _logical_ _way..._ _Love_ _it._
 
-Unfortunately, I never found an opportunity in my 11 years since then to use it in my professional practice. Or maybe I just missed the opportunities?????
+_Unfortunately,_ _I_ _never_ _found_ _an_ _opportunity_ _in_ _my_ _11_ _years_ _since_ _then_ _to_ _use_ _it_ _in_ _my_ _professional_ _practice._ _Or_ _maybe_ _I_ _just_ _missed_ _the_ _opportunities?????”_
 
 * Terms
 The single data type in prolog is a *term*. Terms can be either
@@ -68,9 +68,17 @@ Examples:
   'Pizza'
   'foo bar'
 
-The closest thing to an atom in other languages is a non-mutable string, which contains the name of the variable.
+* Atoms and Go constants
 
-  const string pizza = "pizza"
+Think of an atom like a Go string constant whose value is its own name.
+
+    const pizza = "pizza"
+    const romeo = "romeo"
+    const juliet = "juliet"
+
+In Prolog, you can use these atoms directly, without declaring them.
+
+    pizza    romeo    juliet
 
 * Variables
 - Variables are placeholders for arbitrary terms
@@ -93,6 +101,10 @@ The fact "Romeo loves Juliet" can be expressed as:
 where `loves` is a *predicate* and `romeo` and `juliet` are called *atoms*.
 Facts end with a dot (just like a semicolon in Java).
 
+
+Does this fact also tell us whether Juliet loves Romeo?
+
+: No. Argument order matters.
 
 * Rules
 Clauses with a body are called *rules* and expressed as Horn clauses.
@@ -128,7 +140,7 @@ can also be written as a rule:
 * Interactive Prompt
 - We will use *https://swish.swi-prolog.org/* throughout the lecture
 - Prolog can be used interactively by entering queries at the Prolog prompt ?-
-- If there is no solution, Prolog writes `no` or `false`
+- If the search finishes without a solution, Prolog writes `no` or `false`
 - If a solution exists then it is printed, followed by `yes` or `true`
 - If there are multiple solutions to the query, then these can be requested by entering a semicolon ; or n
 
@@ -178,6 +190,28 @@ Or to express general rules:
         parent(X, Z),
         parent(Z, Y).
 
+* One variable, one binding per solution
+
+Predict which queries succeed. Start each with fresh variables.
+
+    ?- X = 5, X = 5.
+    ?- X = 5, X = 6.
+    ?- X = Y, Y = 42.
+
+A repeated variable must stand for the same term throughout a solution.
+
+: The first succeeds with X = 5. The second fails. The third binds both variables to 42.
+
+* Matching a query to a fact
+
+.html snippets/10-unify.html
+
+What happens if both arguments in the query are `X`?
+
+: Finding consistent bindings that make two terms equal is called unification.
+: loves(X,X) fails here because romeo and juliet are different atoms.
+: Try in SWISH: loves(X,X) = loves(romeo,juliet). Result: false.
+
 * Live Demo 1
 
   likes(dan, sally).
@@ -189,25 +223,139 @@ Or to express general rules:
   %friendship(X,Y) :- likes(X,Y), \+ dating(X,Y).
   %friendship(X,Y) :- likes(X,Y), not( dating(X,Y) ).
 
+How many answers will `dating(X,Y)` produce? How many couples?
+
+: Two answers describe one couple. Ask what friendship(josh,brittney) means here.
+
 * Live Demo 2
 
-- Movies
+Movies
 
-: https://swish.swi-prolog.org/example/movies.pl
+.link https://swish.swi-prolog.org/example/movies.pl Open the movie database in SWISH
 
+: Ask one student at a time. Run their query in SWISH before asking the next question.
+: When was American Beauty released?
 : movie(american_beauty, Y).
+: Which movies came out in 2000?
 : movie(M, 2000).
+: Which movies came out before 2000?
 : movie(M, Y), Y < 2000.
+: Which movies came out from 2000 onwards?
 : movie(M, Y), Y > 1999.
+: Which actors appear in two different movies? Avoid reversed pairs.
 : actor(M1, A, _), actor(M2, A, _), M1 @> M2.
+: Who directed a movie starring Scarlett Johansson?
 : actress(M, scarlett_johansson, _), director(M, D).
+: Which actors also directed a movie?
 : actor(_, A, _), director(_, A).
+: How can we include both actor and actress records?
 : (actor(_, A, _) ; actress(_, A, _)), director(_, A).
+: Which movies feature both John Goodman and Jeff Bridges?
 : actor(M, john_goodman, _), actor(M, jeff_bridges, _).
+
+* Can you run a function backwards?
+
+Suppose a function joins two lists.
+
+#lang python
+
+    def append(left, right):
+        return left + right
+
+    append([1, 2], [3])    # [1, 2, 3]
+
+You only know the result was `[1,2,3]`.
+
+Which two lists went in? How many possibilities are there?
+
+: Give pairs a moment to compare answers. Ask whether an empty list is allowed.
+
+* One relation, three questions
+
+Join two lists.
+
+    ?- append([1,2], [3], Result).
+    Result = [1,2,3].
+
+Find the missing suffix.
+
+    ?- append([1,2], Right, [1,2,3]).
+    Right = [3].
+
+Find every split.
+
+    ?- append(Left, Right, [1,2,3]).
+
+: Run the last query in SWISH and request successive answers before advancing.
+
+* Where can we split the list?
+
+.html snippets/10-splits.html
+
+How many solutions would a list of ten elements have?
+
+: Eleven. The split can fall before the first element or after any element.
+
+* Three ways to think about joining lists
+
+- *Imperative* — Which elements should I copy, and in what order?
+- *Functional* — What list does the function return for these arguments?
+- *Logic* — Which triples of lists satisfy the relation?
+
+    append(Left, Right, Whole)
+
+As with the movie database, we can choose which arguments to supply.
+
+: Ask which query would check whether a proposed split is valid.
+
+* How does Prolog find the first answer?
+
+    likes(dan, sally).         % Fact 1
+    likes(sally, dan).         % Fact 2
+    likes(josh, brittney).     % Fact 3
+
+    dating(X,Y) :- likes(X,Y), likes(Y,X).
+
+    ?- dating(X,Y).
+
+Each new call to `likes/2` starts at Fact 1. We show every attempt, including those indexing can skip.
+
+.html snippets/10-search.html
+
+: Zuerst die beiden Ziele der Regel von links nach rechts lesen. Für jedes Ziel suchen wir unter den Klauseln mit passendem Namen und passender Stelligkeit.
+: Nach Schritt 1 sind X und Y gebunden. Im zweiten Ziel steht Y vorne. Deshalb muss jetzt Sally an erster Stelle stehen.
+: Fakt 1 scheitert, weil dan und sally verschiedene Atome sind. Bei Fakt 2 stimmen beide Argumente. Hier wartet Prolog.
+: Vereinfachtes Modell ohne Indexierung. SWI-Prolog kann offensichtlich unpassende Klauseln überspringen.
+
+* How does Prolog find the next answer?
+
+    likes(dan, sally).         % Fact 1
+    likes(sally, dan).         % Fact 2
+    likes(josh, brittney).     % Fact 3
+
+    dating(X,Y) :- likes(X,Y), likes(Y,X).
+
+    ?- dating(X,Y).
+
+.html snippets/10-backtrack.html
+
+: Beim ersten Weiterklicken prüfen wir zuerst, ob das zweite Ziel noch eine Alternative hat. Fakt 3 passt nicht. Erst jetzt gehen wir zum ersten Ziel zurück und lösen die Bindungen.
+: Das erste Ziel setzt bei Fakt 2 fort. Das neue zweite Ziel beginnt wieder bei Fakt 1. Das ergibt dasselbe Paar in umgekehrter Reihenfolge.
+: Beim nächsten Klick scheitern die restlichen Alternativen des zweiten Ziels. Für das letzte Paar fehlt die Gegenrichtung. Kein weiterer Kandidat bleibt übrig.
+: Die Tabelle zeigt die logische Reihenfolge ohne Indexierung. Wo haben wir die Schleife programmiert, die alle Möglichkeiten ausprobiert?
 
 * Exercise 10
 
 .link https://github.com/s-macke/concepts-of-programming-languages/blob/master/docs/exercises/Exercise10.md
+
+Exercise 10.1 — Find Bob’s siblings. Try this first draft.
+
+    ?- parent(P,bob), parent(P,Sibling).
+
+Can Bob appear in the answers? Can Betsy appear twice?
+
+: Yes to both. Add dif(bob,Sibling). Two shared parents still give two proofs.
+: Use trace in SWISH to follow one proof.
 
 * Naming Conventions
 - When referring to facts, the notation `loves/2` refers to the predicate `loves` with two arguments
@@ -246,7 +394,7 @@ There is also `format/2`.
 
 :     "this is a string"
 
-Usually it is fine to use atoms only. However, they have restrictions on length.
+Usually it is fine to use atoms only. Use double quotes for SWI-Prolog strings.
 
 
 * Lists
@@ -265,7 +413,7 @@ Split into head and tail:
     Head = 1,
     Tail = [2, a].
 
-There is also `reverse/2`, `append/2`, `member/2` and many more.
+There is also `reverse/2`, `append/3`, `member/2` and many more.
 
 .link https://www.swi-prolog.org/pldoc/man?section=builtinlist SWI Prolog built-in list operations
 
@@ -283,6 +431,18 @@ Solve this logic puzzle to find out the name, the age and the favorite superhero
 2. Tony doesn't like Superman.
 3. The youngest kid likes Spiderman.
 4. The kid who likes Superman is 8.
+
+* From clues to constraints
+
+.html snippets/10-kids.html
+
+    member(kid(1, bryan, _, spiderman), Kids),
+    member(kid(_, _, 6, spiderman), Kids).
+
+If each hero occurs once, what have we learned about Bryan?
+
+: Bryan is six. Sean likes Superman and is eight. Tony likes Batman and is ten.
+: Show how both goals can match the same row.
 
 * Exercise 10.2
 
@@ -303,74 +463,125 @@ Examples:
 
     get_age(BirthYear) :-
         Age is 2020-BirthYear,
-        format('Someone born in ~w is age ~w in ~w.~n', [Age, BirthYear, 2020]).
+        format('Born in ~w, turns ~w in ~w.~n', [BirthYear, Age, 2020]).
 
 .link https://www.swi-prolog.org/pldoc/man?section=arithpreds SWI Prolog General purpose arithmetic
 
 
 * Difference between is, =, == and =:=
-Number *is* Expr evaluates to true when Number is the *value* to which Expr evaluates
+For each row, start with a fresh `X`.
 
-    ?- 1 is 1+1-1.
-    true.
+.html snippets/10-equality.html
 
-Term1 *=* Term2 is true if Term1 *unifies* with Term2
+What happens if we ask `7 is X + 4`?
 
-    ?- 1 = 1+1-1.
+: The right side needs a value for X. SWI-Prolog raises an instantiation error.
+
+* Can arithmetic work backwards too?
+
+    :- use_module(library(clpfd)).
+    ?- 7 #= X + 4.
+    X = 3.
+
+Which number has a factorial of 6? ([[https://github.com/s-macke/concepts-of-programming-languages/blob/master/src/logic/factorial.pl][factorial.pl]])
+
+    factorial2(0, 1).
+    factorial2(N, F) :-
+        N #> 0, N1 #= N - 1,
+        F #= N * F1,
+        factorial2(N1, F1).
+
+    ?- factorial2(N, 6).
+    N = 3.
+
+Which pairs will Prolog enumerate?
+
+    ?- [X,Y] ins 1..10, X + Y #= 10, X #< Y, label([X,Y]).
+
+
+: In SWISH, put the import and the two clauses in the program pane. Run each query separately.
+: Compare factorial2(3,F) with factorial2(N,6). The repository also has factorial/2, whose N > 0 test requires a known N.
+: The constraints narrow the domains. label/1 tries remaining values.
+: The answers are (1,9), (2,8), (3,7), (4,6).
+
+* Negation as failure
+
+    bird(tweety).
+    bird(pingu).
+    flies(tweety).
+
+    ?- flies(pingu).
     false.
 
-Term1 *==* Term2 is true if Term1 is *equivalent* to Term2
+    ?- \+ flies(pingu).
+    true.
 
-    ?- 1 == 1+1-1.
+Prolog tries to prove the goal after `\+`. If the search ends without a proof, the negation succeeds.
+
+What have we learned about Pingu’s ability to fly?
+
+: Pingu ist als Vogel eingetragen. Für flies(pingu) fehlt ein Beleg. Das sagt zunächst nur etwas über unsere Datenbank aus.
+: Falls die Suche nach einem Beweis nie endet, liefert auch die Negation keine Antwort.
+
+* Who does Romeo NOT like?
+
+Put all four facts in the SWISH program pane.
+
+    person(romeo).
+    person(juliet).
+    person(william).
+    likes(romeo, juliet).
+
+Run each query separately in the query pane.
+
+    ?- \+ likes(romeo, X).
     false.
 
-Expr1 *=:=* Expr2 is true if expression Expr1 evaluates to a number *equal* to Expr2, i.e. float 1.0 =:= integer 1.
+Juliet is a match, so negation fails. It cannot list the infinitely many terms that do not match.
 
-    ?- 1 =:= 1+1-1.
-    true.
+    ?- person(X), \+ likes(romeo, X).
+    X = romeo ;
+    X = william.
 
-: There are even more equality operators!
+: Die vier Fakten für die nächsten beiden Abfragen in SWISH stehen lassen.
+: Schon die ganzen Zahlen liefern unendlich viele Terme, die nicht mit juliet übereinstimmen.
+: Für Romeo und William fehlt ein positiver Beleg. Daraus folgt keine Aussage über Romeos tatsächliche Gefühle.
 
+* Does the order matter?
 
-* Unification
-Unification is mostly done implicitly while matching the head of a predicate. However, it is also provided by the `=/2` predicate that tests if its two arguments *unify*. It is usually written infix.
+    person(romeo).
+    person(juliet).
+    person(william).
+    likes(romeo, juliet).
 
-Two terms unify if they are the same term or if they contain variables that can be uniformly instantiated with terms in such a way that the resulting terms are equal.
+Do these two queries produce the same answers?
 
-    ?- bob = bob.
-    true.
+    ?- person(X), \+ likes(romeo, X).
 
-    ?- X = 2.
-    X = 2.
+    ?- \+ likes(romeo, X), person(X).
 
-    ?- 2 = X.
-    X = 2.
+: Erst abstimmen lassen. Welchen Wert hat X jeweils, wenn Prolog die Negation erreicht?
 
-    ?- X = 2*3.
-    X = 2*3.
+*
 
-    ?- loves(X,X) = loves(romeo,juliet).
+: Leere Folie, damit die Lösung nicht schon am Rand zu sehen ist.
+
+* Why the order matters
+
+    ?- person(X), \+ likes(romeo, X).
+    X = romeo ;
+    X = william.
+
+`person(X)` picks one person at a time. Only Juliet has a matching `likes` fact, so Romeo and William pass the test.
+
+    ?- \+ likes(romeo, X), person(X).
     false.
 
-* Not in Prolog
-\+ Goal (same as `not/1`) is true if Goal _cannot_ _be_ _proven_.
+Here `X` is still free. Does Romeo like anyone? Prolog finds Juliet, so the negation fails before it reaches `person(X)`.
 
-    ?- \+ (2 = 4).
-    true.
+Bind your variables before using negation. *Think* *positive!*
 
-This is *not* the same as logical not!!
-
-Logical negation in Prolog is problematic:
-
-- The only way to tell if a proposition is false is to prove it.
-- If the attempt fails, Prolog concludes that the proposition is false.
-- This may take very long or forever if not all relevant facts or rules have been given.
-- This concept is known as _negation_ _as_ _failure_.
-
-Try to avoid negative terms. Think positive!
-
-: Side note: arithmetic =\= is fine
-
+: Beide Abfragen mit denselben vier Fakten ausführen. Im ersten Fall prüfen wir jede Person einzeln. Im zweiten reicht ein einziger Treffer, damit die Negation scheitert.
 
 * Solution by side effects
 Sometimes `write` can be used for printing the actual solution as a side effect:
@@ -399,42 +610,47 @@ Trace/0 traces everything:
 
     trace.
 
-Listing gives you a list of all known facts:
+listing/1 shows the clauses of a predicate.
 
     listing(loves).
 
 You may also simply print intermediate results:
 
-    loves(X, Y) :- write(X), write(Y), nl.
-
-
-* Execution
-- Logically, the Prolog engine tries to find a resolution refutation of the negated query.
-- The resolution method used by Prolog is called SLD resolution.
-- If the negated query can be refuted, it follows that the query, with the appropriate variable bindings in place, is a logical consequence of the program.
-- In that case, all generated variable bindings are reported to the user, and the query is said to have succeeded.
-- If there is no solution, Prolog writes `no` or `false`
-
-: Selective Linear Definite clause resolution
-
-
-* Execution
-- Operationally, Prolog's execution strategy can be thought of as a generalization of function calls in other languages, one difference being that multiple clause heads can match a given call.
-- In that case, the system creates a choice-point, unifies the goal with the clause head of the first alternative, and continues with the goals of that first alternative.
-- If any goal fails in the course of executing the program, all variable bindings that were made since the most recent choice-point was created are undone, and execution continues with the next alternative of that choice-point.
-- This execution strategy is called chronological *backtracking*.
+    ?- loves(X, Y), writeln(pair(X,Y)).
 
 
 * Live Coding
 Three missionaries and three cannibals want to cross a river with a boat.
 However, the small boat only carries at most two people.
-On both banks, the missionaries may not be outnumbered by the cannibals, otherwise
-it is to be feared that the cannibals overpower the missionaries and eat them alive.
+On either bank with missionaries present, there must be at least as many missionaries as cannibals.
 Find a solution for the six people to safely cross the river.
 
 
+* Which crossings are safe?
+
+.html snippets/10-river.html
+
+    % Boat, M1, M2, M3, K1, K2, K3
+    [a, a, a, a, a, a, a]
+    [b, a, a, a, b, b, a]
+
+Both moves start from the first row. Which one leaves bank A unsafe?
+
+: What if the same two passengers return immediately? This returns to the start. Discuss repeated states and tabling in cannibals.pl.
+: Ask why sending two missionaries first would leave bank A unsafe.
+
 * Exercise 3
 
+
+Exercise 10.3 — Take a wolf, a goat and a cabbage across the river.
+
+The farmer can take at most one item per crossing. Left alone, the wolf eats the goat and the goat eats the cabbage.
+
+Which item has to cross first? How would you represent a state?
+
+.link https://github.com/s-macke/concepts-of-programming-languages/blob/master/docs/exercises/Exercise10.md Exercise 10.3
+
+: The goat must cross first. Allow the farmer to return alone.
 
 * There is more to Prolog
 - IO, Structures, Meta Predicates, Unit Tests, ...
@@ -447,4 +663,28 @@ Find a solution for the six people to safely cross the river.
 
 * Applications: Authorization
 
-.link https://engineering.gusto.com/why-logic-programming-is-the-best-choice-for-authorization/
+    member_of(alice, engineering).
+    member_of(bob, finance).
+    permission(engineering, deploy).
+    permission(finance, payroll).
+
+    allowed(User, Action) :-
+        member_of(User, Group), permission(Group, Action).
+
+    ?- allowed(alice, deploy).
+    ?- allowed(alice, What).
+    ?- allowed(Who, deploy).
+
+Which query would you use to audit deployment access?
+
+.link https://engineering.gusto.com/why-logic-programming-is-the-best-choice-for-authorization-70f95164dee7
+
+* When is logic programming a good fit?
+
+- Can you describe a valid answer more easily than you can construct one?
+- Will you need to ask several questions about the same relationships?
+- Can you keep the search space small enough to explore?
+
+Would you use Prolog to plan a timetable? What about processing every pixel in a video?
+
+: Discuss how constraints prune scheduling choices and why pixel processing rarely needs search.
